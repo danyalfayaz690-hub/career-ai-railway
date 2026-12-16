@@ -49,7 +49,7 @@ export interface StoredMessage {
 }
 
 export interface SignupInput {
-  full_name: string;
+  full_name?: string;
   registration_number: string;
   password: string;
   confirm_password: string;

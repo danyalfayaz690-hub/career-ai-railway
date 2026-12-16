@@ -65,3 +65,46 @@ def test_duplicate_registration_is_rejected_when_open(client, monkeypatch):
     monkeypatch.setenv("OPEN_REGISTRATION", "true")
     assert _register(client, "NSR/99/XX/03").status_code == 201
     assert _register(client, "NSR/99/XX/03").status_code == 409
+
+
+def _register_minimal(client, reg, password="GoodPass123"):
+    return client.post("/api/student/register", json={
+        "registration_number": reg, "password": password, "confirm_password": password})
+
+
+def test_roster_student_signs_up_with_only_registration_number_and_password(client):
+    response = _register_minimal(client, "NSR/23/IT/06")
+    assert response.status_code == 201
+    assert response.json()["student"]["full_name"] == "Known Student"
+
+
+def test_roster_name_wins_over_a_typed_name(client):
+    response = client.post("/api/student/register", json={
+        "full_name": "Someone Else", "registration_number": "NSR/23/IT/06",
+        "password": "GoodPass123", "confirm_password": "GoodPass123"})
+    assert response.status_code == 201
+    assert response.json()["student"]["full_name"] == "Known Student"
+
+
+def test_roster_student_can_sign_in_with_registration_number_and_password_only(client):
+    assert _register_minimal(client, "NSR/23/IT/06").status_code == 201
+    login = client.post("/api/student/login", json={
+        "registration_number": "NSR/23/IT/06", "password": "GoodPass123"})
+    assert login.status_code == 200
+    assert login.json()["student"]["full_name"] == "Known Student"
+
+
+def test_open_registration_requires_full_name_for_students_not_on_roster(client, monkeypatch):
+    monkeypatch.setenv("OPEN_REGISTRATION", "true")
+    response = _register_minimal(client, "NSR/99/XX/07")
+    assert response.status_code == 422
+    assert "full name" in response.json()["detail"].lower()
+
+
+def test_open_registration_with_name_keeps_the_typed_name(client, monkeypatch):
+    monkeypatch.setenv("OPEN_REGISTRATION", "true")
+    response = client.post("/api/student/register", json={
+        "full_name": "Ayesha Khan", "registration_number": "NSR/99/XX/08",
+        "password": "GoodPass123", "confirm_password": "GoodPass123"})
+    assert response.status_code == 201
+    assert response.json()["student"]["full_name"] == "Ayesha Khan"

@@ -151,7 +151,9 @@ def _dob(value: Optional[date]) -> Optional[date]:
 class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    full_name: Annotated[str, AfterValidator(_name)] = Field(..., min_length=2, max_length=100)
+    # Optional: a student on the roster is always named from the roster, and open
+    # registration falls back to the registration number when no name is given.
+    full_name: Annotated[Optional[str], AfterValidator(_name)] = Field(None, max_length=100)
     registration_number: Annotated[str, AfterValidator(_registration)] = Field(..., max_length=60)
     password: str = Field(..., min_length=1, max_length=MAX_PASSWORD_LENGTH)
     confirm_password: str = Field(..., min_length=1, max_length=MAX_PASSWORD_LENGTH)
@@ -339,7 +341,7 @@ def register(body: RegisterRequest, request: Request):
     try:
         with get_db() as conn:
             on_roster = conn.execute(
-                "SELECT 1 FROM student_roster WHERE registration_number = ?",
+                "SELECT full_name FROM student_roster WHERE registration_number = ?",
                 (body.registration_number,),
             ).fetchone()
             if on_roster is None and not open_registration_enabled():
@@ -349,11 +351,18 @@ def register(body: RegisterRequest, request: Request):
                     "This registration number is not on the university student list. "
                     "Please contact the Student Affairs office.",
                 )
+            if on_roster is not None:
+                full_name = on_roster["full_name"]  # the university record is the source of truth
+            else:
+                if not body.full_name:
+                    raise HTTPException(422,
+                                        "Please enter your full name to create your account.")
+                full_name = body.full_name
             cursor = conn.execute(
                 "INSERT INTO students (full_name, registration_number, email, password_hash, "
                 "account_status, token_version, created_at, updated_at) "
                 "VALUES (?, ?, ?, ?, 'active', 0, ?, ?)",
-                (body.full_name, body.registration_number, body.email,
+                (full_name, body.registration_number, body.email,
                  hash_password(body.password), now, now),
             )
             student_id = cursor.lastrowid

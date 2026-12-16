@@ -246,11 +246,11 @@ export function SignupScreen({
       return;
     }
     const input: SignupInput = {
-      full_name: form.full_name.trim(),
       registration_number: form.registration_number.trim(),
       password: form.password,
       confirm_password: form.confirm_password,
     };
+    if (form.full_name.trim()) input.full_name = form.full_name.trim();
     if (form.email.trim()) input.email = form.email.trim();
     if (form.department.trim()) input.department = form.department.trim();
     if (form.degree_program.trim()) input.degree_program = form.degree_program.trim();
@@ -283,9 +283,9 @@ export function SignupScreen({
 
         <div>
           <label htmlFor="su-name" className={LABEL}>
-            Full name <span className="text-rose-600">*</span>
+            Full name <span className="font-normal text-muted">(required if your number is not on the university list)</span>
           </label>
-          <input id="su-name" value={form.full_name} onChange={(e) => set("full_name")(e.target.value)} autoComplete="name" required className={INPUT} />
+          <input id="su-name" value={form.full_name} onChange={(e) => set("full_name")(e.target.value)} autoComplete="name" className={INPUT} />
         </div>
         <div>
           <label htmlFor="su-reg" className={LABEL}>
