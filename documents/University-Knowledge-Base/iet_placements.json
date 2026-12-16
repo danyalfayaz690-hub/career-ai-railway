@@ -1,0 +1,67 @@
+{
+  "institution": "Shuhada-e-Army Public School University of Technology, Nowshera",
+  "department_scope": "Department of Information Engineering Technology (IET)",
+  "last_verified": "2026-12-08",
+  "scope_note": "Currently tracks verified students from the Department of Information Engineering Technology (IET) working or interning at MOU partner companies (Mobiserve Pakistan and Nayatel). Records for other departments will be added once verified.",
+  "tracked_companies": [
+    {
+      "key": "mobiserve",
+      "name": "Mobiserve Pakistan",
+      "aliases": [
+        "mobiserve",
+        "mobiserve pakistan",
+        "mobiserve holding"
+      ]
+    },
+    {
+      "key": "nayatel",
+      "name": "Nayatel",
+      "aliases": [
+        "nayatel",
+        "nayatel peshawar"
+      ]
+    }
+  ],
+  "placements": [
+    {
+      "name": "Muhammad Farooq",
+      "department": "Information Engineering Technology (IET)",
+      "department_code": "IET",
+      "company": "Mobiserve Pakistan",
+      "company_key": "mobiserve",
+      "role": "Intern",
+      "employment_type": "Internship",
+      "status": "Currently Working (Verified Dec 2026)"
+    },
+    {
+      "name": "Asad Khan",
+      "department": "Information Engineering Technology (IET)",
+      "department_code": "IET",
+      "company": "Mobiserve Pakistan",
+      "company_key": "mobiserve",
+      "role": "Intern",
+      "employment_type": "Internship",
+      "status": "Currently Working (Verified Dec 2026)"
+    },
+    {
+      "name": "Shayan Khan",
+      "department": "Information Engineering Technology (IET)",
+      "department_code": "IET",
+      "company": "Mobiserve Pakistan",
+      "company_key": "mobiserve",
+      "role": "Intern",
+      "employment_type": "Internship",
+      "status": "Currently Working (Verified Dec 2026)"
+    },
+    {
+      "name": "Sharjil Hammed",
+      "department": "Information Engineering Technology (IET)",
+      "department_code": "IET",
+      "company": "Mobiserve Pakistan",
+      "company_key": "mobiserve",
+      "role": "Intern",
+      "employment_type": "Internship",
+      "status": "Currently Working (Verified Dec 2026)"
+    }
+  ]
+}

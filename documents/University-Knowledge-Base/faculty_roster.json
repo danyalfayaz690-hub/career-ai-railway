@@ -1,0 +1,88 @@
+{
+  "institution": "University of Technology, Nowshera",
+  "last_verified": "2026-11-24",
+  "departments": [
+    {
+      "code": "MET",
+      "name": "Mechanical Engineering Technology",
+      "aliases": ["mechanical engineering", "mechanical", "met"],
+      "source": "https://uotnowshera.edu.pk/faculty-of-mechanical-technology/",
+      "notes": [],
+      "faculty": [
+        {"name": "Dr. Engr. Waseem Akram", "designation": "Assistant Professor / HOD", "qualification": "PhD Mechanical Engineering, IIUI", "email": "waseem.akram@uotnowshera.edu.pk"},
+        {"name": "Engr. Haroon Akhtar", "designation": "Lecturer", "qualification": "MS Mechanical Engineering, UET Peshawar; PhD enrolled", "email": "haroon@uotnowshera.edu.pk"},
+        {"name": "Engr. Yasir Khan", "designation": "Lab Technologist", "qualification": "MS Mechanical Engineering, GIKI", "email": "yasirkhan@uotnowshera.edu.pk"}
+      ]
+    },
+    {
+      "code": "IET",
+      "name": "Information Engineering Technology",
+      "aliases": ["information engineering", "iet"],
+      "source": "https://uotnowshera.edu.pk/faculty-of-of-information-engineering-technology/",
+      "notes": [
+        "Two different people are named Muhammad Bilal. Dr. Muhammad Bilal (FAC-IIET-001) is an Assistant Professor. Muhammad Bilal (FAC-IIET-002) is a Lab Technologist. Never merge their details."
+      ],
+      "faculty": [
+        {"name": "Dr. Naveed Jan", "designation": "Associate Professor / HOD", "qualification": "PhD Electrical Engineering", "email": "naveed.jan@uotnowshera.edu.pk"},
+        {"id": "FAC-IIET-001", "name": "Dr. Muhammad Bilal", "designation": "Assistant Professor", "qualification": "PhD Image Processing, CECOS", "email": "mbilal@uotnowshera.edu.pk"},
+        {"name": "Dr. Saad Ijaz Majid", "designation": "Assistant Professor", "qualification": "PhD Electrical Engineering, UET Peshawar", "email": "saad@uotnowshera.edu.pk"},
+        {"name": "Asif Ullah", "designation": "Lecturer", "qualification": "PhD enrolled", "email": "asifullah@uotnowshera.edu.pk"},
+        {"name": "Mr. Muhammad Uzair Khan", "designation": "Lecturer", "qualification": "MS Electronics Engineering, GIKI; PhD enrolled", "email": "uzair@uotnowshera.edu.pk", "note": "Also listed under Electrical Engineering Technology in the source; confirm department."},
+        {"name": "Mr. Amad Hamza", "designation": "Lecturer", "qualification": "PhD enrolled, UET Peshawar", "email": "amadhamza@uotnowshera.edu.pk"},
+        {"id": "FAC-IIET-002", "name": "Muhammad Bilal", "designation": "Lab Technologist", "qualification": "PhD enrolled", "email": "Bilal@uotnowshera.edu.pk", "note": "No academic title is shown on the official page."}
+      ]
+    },
+    {
+      "code": "EET (Electrical)",
+      "name": "Electrical Engineering Technology",
+      "aliases": ["electrical engineering", "electrical"],
+      "source": "https://uotnowshera.edu.pk/faculty-electrical/",
+      "notes": ["Source conflicts to verify with the department: Dr. Irshad Ullah is also listed as Energy Engineering Technology HOD; Muhammad Uzair Khan is also listed under IET."],
+      "faculty": [
+        {"name": "Dr. Dawar Awan", "designation": "Assistant Professor / HOD", "qualification": "PhD Electrical Engineering, UET Peshawar", "email": "dawar@uotnowshera.edu.pk"},
+        {"name": "Dr. Irshad Ullah", "designation": "Assistant Professor", "qualification": "PhD Electrical Power Engineering, UTHM Malaysia", "email": "irshadullah@uotnowshera.edu.pk", "note": "Also listed as Energy Engineering Technology HOD in the source."},
+        {"name": "Engr. Muhammad Uzair Khan", "designation": "Lecturer", "email": "uzair@uotnowshera.edu.pk", "note": "Also listed under IET in the source."},
+        {"name": "Engr. Muhammad Lais", "designation": "Lecturer", "qualification": "MS Electrical Engineering, CECOS", "email": "lais@uotnowshera.edu.pk"}
+      ]
+    },
+    {
+      "code": "EET (Electronics)",
+      "name": "Electronics Engineering Technology",
+      "aliases": ["electronics engineering", "electronics"],
+      "source": "https://uotnowshera.edu.pk/faculty-of-electronics-technology/",
+      "notes": [],
+      "faculty": [
+        {"name": "Dr. Haider Ali", "designation": "Associate Professor / HOD", "qualification": "PhD Electronics & Communication Engineering, Politecnico di Torino, Italy", "email": "haider.ali@uotnowshera.edu.pk"},
+        {"name": "Ms. Saadia Tabassum", "designation": "Lecturer", "qualification": "MS Electrical Engineering, MCS NUST", "email": "saadia@uotnowshera.edu.pk"},
+        {"name": "Mr. Zeeshan Lodhi", "designation": "Lecturer and In-Charge, Career Development Centre (CDC)", "qualification": "MS Electrical Engineering, UET Lahore; PhD enrolled", "email": "zeeshanlodhi@uotnowshera.edu.pk"},
+        {"name": "Engr. Aamir Sohail Batoor", "designation": "Lab Technologist", "qualification": "B.Sc. Electrical Engineering, UET Peshawar", "email": "amir.sohail@uotnowshera.edu.pk"}
+      ]
+    },
+    {
+      "code": "CET",
+      "name": "Civil Engineering Technology",
+      "aliases": ["civil engineering", "civil"],
+      "source": "https://uotnowshera.edu.pk/faculty-of-civil-engineering-technology/",
+      "notes": ["The official HOD is Dr. Shahid Iqbal. Some 2026 notices refer to acting or rotating Civil HOD roles for Engr. Imran Ullah and Mr. Kamran Khan; confirm current charge with the department."],
+      "faculty": [
+        {"name": "Dr. Shahid Iqbal", "designation": "Assistant Professor / HOD", "qualification": "PhD Materials & Structures, TU Freiberg, Germany", "email": "shahidiqbal@uotnowshera.edu.pk"},
+        {"name": "Mr. Kamran Khan", "designation": "Lecturer", "qualification": "MSc Civil Geotechnical Engineering, UET Peshawar", "email": "kamran@uotnowshera.edu.pk"},
+        {"name": "Engr. Shah Room", "designation": "Lecturer", "qualification": "MS Structural Engineering", "email": "shahroom@uotnowshera.edu.pk"},
+        {"name": "Mr. Muhammad Omar Tariq", "designation": "Lecturer", "qualification": "PhD Structural Engineering in progress, UET Taxila", "email": "omartariq@uotnowshera.edu.pk"},
+        {"name": "Mr. Imran Ullah", "designation": "Lecturer", "qualification": "PhD Structures Scholar, NUST", "email": "imranullah@uotnowshera.edu.pk"}
+      ]
+    },
+    {
+      "code": "ENT",
+      "name": "Energy Engineering Technology",
+      "aliases": ["energy engineering", "energy"],
+      "source": "https://uotnowshera.edu.pk/faculty-of-energy-engineering-technology/",
+      "notes": ["Dr. Irshad Ullah is also listed under Electrical Engineering Technology in the source; confirm his department."],
+      "faculty": [
+        {"name": "Dr. Irshad Ullah", "designation": "HOD / Assistant Professor", "qualification": "PhD Electrical Power Engineering, UTHM Malaysia", "email": "irshadullah@uotnowshera.edu.pk"},
+        {"name": "Zia Gulzar", "designation": "Lecturer", "qualification": "MS Electronic Engineering, GIKI", "email": "zia.gulzar@uotnowshera.edu.pk"},
+        {"name": "Dr. Imad Hassan", "designation": "Lecturer", "qualification": "PhD enrolled, UniKL Malaysia", "email": "imadhassan@uotnowshera.edu.pk"}
+      ]
+    }
+  ]
+}

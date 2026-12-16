@@ -1,0 +1,31 @@
+# Local run with Docker:  docker compose up --build
+# Backend  -> http://localhost:8000  (health: /health)
+# Frontend -> http://localhost:5173
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - student_data:/app/data
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        # Must be the URL your BROWSER uses to reach the backend.
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+
+volumes:
+  student_data:

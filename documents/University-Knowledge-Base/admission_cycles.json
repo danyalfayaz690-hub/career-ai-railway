@@ -1,0 +1,67 @@
+{
+  "institution": "University of Technology, Nowshera",
+  "last_verified": "2026-11-25",
+  "admissions_office": {
+    "email": "admissions@uotnowshera.edu.pk",
+    "phone": "0923-560301, 0923-561038",
+    "whatsapp": "+92 331-9101489",
+    "portal_url": "https://uotnowshera.edu.pk/admissions/"
+  },
+  "known_conflicts": [
+    "Legacy mirror wp.uotnowshera.edu.pk lists an outdated Bank of Khyber account (PK55KHYB 017000006) and Rs. 1,000-2,000 fee. Always use the latest 2026 account (PK68KHYB0104003001160687, Branch 0104, Rs. 500 fee) and confirm on uotnowshera.edu.pk/admissions/.",
+    "Admissions page (https://uotnowshera.edu.pk/admissions/, read 2026-11-26) states admissions for Fall 2026 'are now open' and lists an MS/PhD online application link, while the Fall 2026 Undergraduate & MS 1st cycle deadline in this file is 2026-07-10 (Closed). Treat the dated cycle record as authoritative for UG/MS and confirm any open Fall 2026 window with the Directorate of Admissions before telling a student to apply."
+  ],
+  "cycles": [
+    {
+      "session": "Spring 2026",
+      "level": "Undergraduate & MS",
+      "announcement_date": "2025-12-15",
+      "open_date": "2025-12-15",
+      "deadline_date": "2026-01-15",
+      "verified_announcement": true,
+      "source_document": "2nd-Final-Admission-along-with-MS.pdf",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2025/12/2nd-Final-Admission-along-with-MS.pdf"
+    },
+    {
+      "session": "Fall 2026",
+      "level": "Undergraduate & MS (1st Cycle)",
+      "announcement_date": "2026-06-15",
+      "open_date": "2026-06-15",
+      "deadline_date": "2026-07-10",
+      "verified_announcement": true,
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/06/1st-Admission-along-with-MS-1-1-v2.pdf"
+    },
+    {
+      "session": "Fall 2026 (PhD)",
+      "level": "PhD",
+      "announcement_date": null,
+      "open_date": null,
+      "deadline_date": null,
+      "verified_announcement": false,
+      "verification_note": "Official admissions page (read 2026-11-26) says Fall 2026 admissions are open and lists an MS/PhD online application link (portal reachability not verified). The PhD advertisement image (p53hd72810836.jpg) could not be read, so PhD discipline names, opening and closing dates, and fees are NOT verified. A project brief reports a PhD admission test on 22 Nov 2026 and classes from 5 Dec 2026; these are unconfirmed. Report PhD dates as Status Unavailable and direct students to the Directorate of Admissions.",
+      "source_document": "18_PhD_Admission_Requirements.md; 15_Official_Notifications.md",
+      "source_url": "https://uotnowshera.edu.pk/admissions/"
+    },
+    {
+      "session": "Spring 2027",
+      "level": "Undergraduate & MS",
+      "announcement_date": "2026-12-06",
+      "open_date": "2026-12-06",
+      "deadline_date": "2027-01-03",
+      "verified_announcement": true,
+      "source_document": "Academic-Calendar-2026-27.pdf",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/09/Academic-Calendar-2026-27.pdf"
+    },
+    {
+      "session": "Fall 2027 (1st & 2nd Cycle)",
+      "level": "Undergraduate & MS",
+      "announcement_date": "2027-06-07",
+      "open_date": "2027-06-07",
+      "deadline_date": "2027-08-19",
+      "verified_announcement": true,
+      "source_document": "Academic-Calendar-2026-27.pdf",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/09/Academic-Calendar-2026-27.pdf"
+    }
+  ]
+}

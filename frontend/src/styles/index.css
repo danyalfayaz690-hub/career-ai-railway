@@ -1,0 +1,257 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ══ UOT brand system ══════════════════════════════════════
+   Every brand colour is sampled from the University of Technology
+   Nowshera crest (public/uot-logo.png) and is unchanged:
+     green    #009038  inner octagon        -> brand-600
+     gold     #F0B018  outer octagon band   -> gold-500
+     steel    #A8A8A8  bolted frame         -> steel-300
+     charcoal #282828  wrench / lettering   -> steel-800
+   The scales around them are lighter / darker steps of the same hues. */
+@theme {
+  --radius-card: 0.75rem;
+  --color-brand-50: #ebf7ef;
+  --color-brand-100: #d2efdc;
+  --color-brand-200: #a4dfba;
+  --color-brand-300: #5cc486;
+  --color-brand-500: #00a040;
+  --color-brand-600: #009038;
+  --color-brand-700: #007a30;
+  --color-brand-800: #00622a;
+  --color-brand-900: #0a3d22;
+  --color-brand-950: #062a18;
+
+  --color-gold-50: #fff8e5;
+  --color-gold-100: #fdedb8;
+  --color-gold-300: #f7c94e;
+  --color-gold-400: #f5bc2b;
+  --color-gold-500: #f0b018;
+  --color-gold-600: #d99a0b;
+  --color-gold-800: #7a5300;
+
+  --color-steel-50: #f4f6f5;
+  --color-steel-100: #e8ebea;
+  --color-steel-200: #d3d8d6;
+  --color-steel-300: #a8a8a8;
+  --color-steel-400: #8a908e;
+  --color-steel-500: #6b716f;
+  --color-steel-600: #505654;
+  --color-steel-700: #383c3a;
+  --color-steel-800: #282b2a;
+  --color-steel-900: #1b1e1d;
+  --color-steel-950: #121413;
+
+  /* Bitter: a slab serif that echoes the slab "UOT" lettering on the crest,
+     used sparingly for the welcome line and the wordmark.
+     Source Sans 3: a calm, highly legible text face for everything else. */
+  --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Domine", Georgia, "Times New Roman", serif;
+}
+
+/* ── Semantic tokens ───────────────────────────────────────
+   Components use these (bg-surface, text-muted, border-line …) instead of
+   hard-coded palette steps, so light/dark and any future retune live here. */
+:root {
+  /* Stitch "Academic Utility" light theme */
+  --app-bg: #f1fcf4;
+  --sidebar-bg: #ebf6ee;
+  --surface: #ffffff;
+  --surface-hover: #e5f1e9;
+  --surface-sunken: #dae5dd;
+  --line: #dae5dd;
+  --line-strong: #bdcab9;
+  --text: #141e19;
+  --text-muted: #3e4a3d;
+  --text-faint: #5a685a;
+  --accent: #006b28;
+  --accent-hover: #00531d;
+  --accent-text: #006b28;
+  --accent-soft: #e5f1e9;
+  --accent-line: #bdcab9;
+  --user-bubble: #006b28;
+  --ring: #009038;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.07);
+  --scrim: rgba(18, 20, 19, 0.45);
+}
+.dark {
+  --app-bg: var(--color-steel-950);
+  --sidebar-bg: #161918;
+  --surface: #232725;
+  --surface-hover: #222625;
+  --surface-sunken: #222625;
+  --line: #2d322f;
+  --line-strong: #3d4340;
+  --text: var(--color-steel-100);
+  --text-muted: #a9afad;
+  --text-faint: #8f9593;
+  --accent: var(--color-brand-700);
+  --accent-hover: var(--color-brand-600);
+  --accent-text: var(--color-brand-300);
+  --accent-soft: rgba(0, 144, 56, 0.14);
+  --accent-line: rgba(92, 196, 134, 0.32);
+  --user-bubble: #252927;
+  --ring: var(--color-gold-400);
+  --shadow-sm: none;
+  --shadow-md: none;
+  --scrim: rgba(0, 0, 0, 0.6);
+}
+
+@theme inline {
+  --color-app: var(--app-bg);
+  --color-sidebar: var(--sidebar-bg);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-sunken: var(--surface-sunken);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--text-muted);
+  --color-faint: var(--text-faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-bubble: var(--user-bubble);
+  --color-scrim: var(--scrim);
+  --color-focus: var(--ring);
+  --shadow-soft: var(--shadow-sm);
+  --shadow-lift: var(--shadow-md);
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--app-bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgba(0, 144, 56, 0.2);
+  }
+  .dark ::selection {
+    background: rgba(245, 188, 43, 0.28);
+  }
+}
+
+@layer components {
+  /* the crest's own octagon silhouette, used for the logo and the assistant avatar */
+  .octagon {
+    clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
+  }
+
+  /* quiet scrollbars */
+  .scroll-quiet {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  /* reply typography: relaxed measure, clear rhythm */
+  .prose-reply {
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  /* message entrance: a short fade and 6px rise */
+  .msg-in {
+    animation: msg-in 220ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+  @keyframes msg-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* thinking indicator: three dots in sequence */
+  .think-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 9999px;
+    background: var(--accent-text);
+    opacity: 0.35;
+    animation: think 1.2s ease-in-out infinite;
+  }
+  .think-dot:nth-child(2) {
+    animation-delay: 0.16s;
+  }
+  .think-dot:nth-child(3) {
+    animation-delay: 0.32s;
+  }
+  @keyframes think {
+    0%,
+    80%,
+    100% {
+      opacity: 0.3;
+      transform: scale(0.85);
+    }
+    40% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  /* drawer + dialog transitions */
+  .fade-in {
+    animation: fade-in 160ms ease-out both;
+  }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  .pop-in {
+    animation: pop-in 180ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.985);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

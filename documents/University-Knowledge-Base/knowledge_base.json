@@ -1,0 +1,201 @@
+{
+  "institution": "Shuhada-e-Army Public School University of Technology, Nowshera",
+  "short_name": "UoT Nowshera",
+  "official_website": "https://uotnowshera.edu.pk/",
+  "retrieved_date": "2026-11-24",
+  "schema_version": "1.0",
+  "record_count": 17,
+  "records": [
+    {
+      "id": "uot-overview-001",
+      "category": "university_overview",
+      "title": "University of Technology Nowshera — Identity, Vision, Mission & Leadership",
+      "content": "Official name: Shuhada-e-Army Public School University of Technology, Nowshera (UoT Nowshera), located at Ex-Adamjee Paper and Board Mill, Amangarh 24100, Nowshera, Khyber Pakhtunkhwa, Pakistan. Accredited by NTC (Engineering Technology) and NCEAC (Computing) under HEC Pakistan, and member of PNQAHE. Vision: To emerge as a pioneering technical university, delivering world-class education, training, and skills, cultivating exceptional talents and innovative researchers to support sustainable development objectives. Mission: To develop a diverse and highly skilled workforce motivated to pursue continuous professional growth for the advancement of industry and society. Core values: Honest/Truthful/Loyal, Innovative/Creative, Professional/Ethical, Respectful/Helpful, Impactful/Result Oriented, Industrial & Academic Collaboration, Diversity & Inclusiveness. Chancellor: Mr. Muhammad Sohail Afridi. Vice Chancellor: Prof. Dr. Saeed Badshah (joined May 7, 2026 for a 4-year term).",
+      "source_url": "https://uotnowshera.edu.pk/about-uot/",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-admissions-procedure-002",
+      "category": "admissions",
+      "title": "Admission Application Procedure, Bank Account & Merit Criteria (Fall 2026)",
+      "content": "Candidates apply online at https://uotnowshera.edu.pk/admissions/ after depositing an application processing fee of Rs. 500/- (separate Rs. 500/- form for Open Merit and Rationalized/Self-Finance) in any branch of Bank of Khyber (BoK) or online via bank app/Easypaisa/JazzCash. Account Title: Vice Chancellor University of Technology Nowshera, Account No: PK68KHYB0104003001160687, Branch Code: 0104. Merit Criteria: (1) B.Sc. Engineering Technology programs: 10% SSC/Matric + 40% Intermediate/DAE (adjusted) + 50% Entrance Test (UoT Test or ETEA). (2) BS Computer Science, BS Computer Engineering, and BS Robotics & Intelligent Systems: 30% Matric + 70% Intermediate (adjusted), with NO entrance test. Result-awaited candidates may apply. Quotas include Open Merit, Rationalized Scheme, FATA, Punjab, Sindh, Balochistan, GB, AJK, Overseas Pakistani, Minority, Disabled, Siblings & Children of Shuhada, and Children of UoT Employees.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/06/1st-Admission-along-with-MS-1-1-v2.pdf",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-admissions-test-003",
+      "category": "admissions",
+      "title": "Undergraduate Engineering Technology Entrance Test Composition (2024 Reference)",
+      "content": "Official Entrance Test composition for undergraduate B.Sc. Engineering Technology programs (2024 reference): English 30%, Mathematics 30%, General Knowledge 20%, Physics 10%, Computer Science 10%. Candidates who have already appeared in ETEA Engineering or ETEA GCT Entry Test are also eligible to apply.",
+      "academic_session": "Fall 2024 (Reference)",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2024/07/Entrance-Test-composition-2024.pdf",
+      "source_document": "Entrance-Test-composition-2024.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "historical"
+    },
+    {
+      "id": "uot-admissions-schedule-2027-004",
+      "category": "admissions",
+      "title": "Official Admission Schedule for Spring 2027 and Fall 2027",
+      "content": "Spring 2027 Admissions: Newspaper Announcement Dec 6, 2026; Application Deadline Jan 3, 2027; Admission Tests & Interviews Jan 10, 2027; Merit Lists Jan 11–17, 2027; Last Date for Fee Submission Jan 22, 2027; Classes Start Jan 25, 2027. Fall 2027 Admissions (1st Cycle): Announcement Jun 7, 2027; Deadline Jul 5, 2027; Tests & Interviews Jul 12, 2027; Merit Lists Jul 13–19, 2027; Fee Submission Jul 20–29, 2027. Fall 2027 Admissions (2nd Cycle): Announcement Aug 2, 2027; Deadline Aug 19, 2027; Tests & Interviews Aug 23, 2027; Merit Lists Aug 24–30, 2027; Fee Submission Sep 4, 2027; Classes Start Sep 7, 2027.",
+      "academic_session": "2026-27",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/09/Academic-Calendar-2026-27.pdf",
+      "source_document": "Academic-Calendar-2026-27.pdf",
+      "pdf_page": 2,
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-iet-bscs-005",
+      "category": "degree_programs",
+      "title": "Department of Information Engineering Technology — B.Sc. IET, BSCS & MSCS",
+      "department": "Department of Information Engineering Technology",
+      "program": "B.Sc. Information Engineering Technology; BS Computer Science; MS Computer Science",
+      "content": "Established in 2018. Offers: (1) B.Sc. Information Engineering Technology (4-year, NTC-accredited; Eligibility: FSc CS/Pre-Engg or DAE in IT/Electrical/Electronics/Telecom with min 50% marks + UoT/ETEA Entrance Test; Fall 2026 approx. semester fee Rs. 29,080). (2) BS Computer Science with specializations in Computer Science, Artificial Intelligence, and Cyber Security (4-year, NCEAC umbrella; Eligibility: Intermediate/DAE with Mathematics, min 50% marks, NO entrance test; Fall 2026 approx. semester fee Rs. 31,670). (3) MS Computer Science (2-year postgraduate; Eligibility: relevant 16-year BS with CGPA >= 2.00/4.00 or 60% marks + 50% in GRE/HAT/GAT General or University GAT; Fall 2026 approx. semester fee Rs. 36,540). Labs cover software development, coding, networking, and data management.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/department-of-information-engineering-technology/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-electrical-robotics-006",
+      "category": "degree_programs",
+      "title": "Department of Electrical Engineering Technology — B.Sc. EET, BS Robotics & MS EET",
+      "department": "Department of Electrical Engineering Technology",
+      "program": "B.Sc. Electrical Engineering Technology; BS Robotics and Intelligent Systems; MS Electrical Engineering Technology",
+      "content": "Offers: (1) B.Sc. Electrical Engineering Technology (4-year, NTC-accredited, OBE Sydney Accord SA1–SA12; min 50% Intermediate/relevant DAE + Entrance Test; Fall 2026 approx. semester fee Rs. 29,080). (2) BS Robotics and Intelligent Systems (4-year; min 50% Intermediate/DAE with Mathematics, NO entrance test; Fall 2026 approx. semester fee Rs. 29,080). (3) MS Electrical Engineering Technology (relevant 16-year BS with CGPA >= 2.00/4.00 or 55% marks + 50% GRE/HAT/GAT; Fall 2026 approx. semester fee Rs. 36,540). Labs cover circuits, electronics, and power systems.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/department-of-electrical-engineering-technology/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-electronics-ce-007",
+      "category": "degree_programs",
+      "title": "Department of Electronics Engineering Technology — B.Sc. Electronics & BS Computer Engineering",
+      "department": "Department of Electronics Engineering Technology",
+      "program": "B.Sc. Electronics Engineering Technology; BS Computer Engineering",
+      "content": "Offers: (1) B.Sc. Electronics Engineering Technology (4-year, NTC-accredited; focuses on modern circuit design, measurements, semiconductors, digital systems, communication technologies; min 50% marks + Entrance Test; Fall 2026 approx. semester fee Rs. 29,080). (2) BS Computer Engineering (4-year; merges electrical engineering and computer science across computer hardware, software systems, networks, and embedded systems; requires min 60% Intermediate/DAE marks with Mathematics, NO entrance test; Fall 2026 approx. semester fee Rs. 29,080).",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/computer-engineering-program/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-civil-008",
+      "category": "degree_programs",
+      "title": "Department of Civil Engineering Technology — B.Sc. Civil Engineering Technology",
+      "department": "Department of Civil Engineering Technology",
+      "program": "B.Sc. Civil Engineering Technology",
+      "content": "Offers 4-year NTC-accredited B.Sc. Civil Engineering Technology focusing on modern land surveying, construction layouts, design documentation, construction materials, soil behavior, and sustainable infrastructure. Also offers Commercial Testing Services. Eligibility: Intermediate (Pre-Engg / Pre-Medical with Mathematics) or DAE in Civil, Architecture, Civil (any specialization), Environmental, or Land & Mine Surveying, min 50% marks + Entrance Test (UoT or ETEA). Fall 2026 approx. semester fee: Rs. 29,080. Future plan: Master's in Civil Engineering Technology.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/department-of-civil-engineering-technology/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-mechanical-009",
+      "category": "degree_programs",
+      "title": "Department of Mechanical Engineering Technology — B.Sc. Mechanical Engineering Technology",
+      "department": "Department of Mechanical Engineering Technology",
+      "program": "B.Sc. Mechanical Engineering Technology",
+      "content": "Offers 4-year (8-semester) NTC-accredited B.Sc. Mechanical Engineering Technology with majority laboratory work under Outcome-Based Education (OBE), covering mechanics, gears/machines, thermodynamics, materials science, applied tools, ethics, and entrepreneurship. Eligibility: FSc Pre-Engineering / Equivalent OR DAE in Mechanical, Mechatronics, Auto & Diesel, Refrigeration & Air Conditioning, Instrumentation, or Automation Technology, min 50% marks + Entrance Test. Fall 2026 approx. semester fee: Rs. 29,080. Future plan: Master's and Doctoral programs.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/department-of-mechanical-engineering-technology/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-prog-energy-010",
+      "category": "degree_programs",
+      "title": "Department of Energy Engineering Technology — B.Sc. Energy & MS Renewable Energy Engineering",
+      "department": "Department of Energy Engineering Technology",
+      "program": "B.Sc. Energy Engineering Technology; MS Renewable Energy Engineering",
+      "content": "Offers: (1) B.Sc. Energy Engineering Technology (4-year, 8 semesters, 133 credit hours NTC/NCRC curriculum with 65.11%–72.97% practical contact hours). Courses include Electrical Circuits, Applied Thermodynamics, Mechanics of Materials, Fluid Mechanics, Electrical Machines, Instrumentation & Control, Solar Energy, Wind Energy, Biomass Energy, Power Plants, Power Electronics, HVAC, Energy Audit & Management, Project Part I & II (6 Cr. Hrs.), and Compulsory Supervised Industrial Training (16 Cr. Hrs.). Eligibility: Intermediate/Equivalent with Mathematics OR DAE in Precision Mechanical & Instruments, Mechanical, Auto & Diesel, Automation, or HVAC; min 50% marks + Entrance Test; Fall 2026 approx. semester fee Rs. 29,080. (2) MS Renewable Energy Engineering (min 1.5 years / 3 semesters, max 4 years / 8 semesters per HEC policy; relevant 16-year BS with CGPA >= 2.00 or 60% marks + 50% GRE/HAT/GAT; Fall 2026 approx. semester fee Rs. 36,540).",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/msenergy/",
+      "source_document": "Semester-wise-Scheme-of-Studies-ENT-1.pdf",
+      "pdf_page": 1,
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-fees-refund-011",
+      "category": "fees_and_financial",
+      "title": "Semester Fee Structure (Fall 2026) & Official Fee Refund Policy",
+      "content": "Fall 2026 Open Merit Approximate Semester Fees: Rs. 29,080/- for B.Sc. Engineering Technology programs, BS Computer Engineering, and BS Robotics & Intelligent Systems; Rs. 31,670/- for BS Computer Science; Rs. 36,540/- for MS programs. Application Processing Fee: Rs. 500/-. Official Fee Refund Policy (counted continuously including weekends from class commencement): Up to 7th day = 100% refund; 8th to 15th day = 50% refund; 16th day onward = 0% refund. Refund applies to all fee components EXCEPT admission charges. Itemized Rationalized/Self-Finance and Hostel fees must be verified with the Finance Directorate.",
+      "academic_session": "Fall 2026",
+      "source_url": "https://uotnowshera.edu.pk/refund-policy/",
+      "source_document": "1st-Admission-along-with-MS-1-1-v2.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-scholarships-012",
+      "category": "scholarships",
+      "title": "Scholarships & Tuition Fee Waivers at UoT Nowshera",
+      "content": "UoT Nowshera provides: 100% Tuition Fee Waiver for Siblings and Children of Shuhada; institutional Merit-Based Scholarships, Need-Based Scholarships (awarded via UoT Scholarship Committee), and Vice Chancellor Scholarships. External scholarship programs listed on the portal include Ehsaas Undergraduate Scholarship Project (EUSP / HEC Need-Based), Political Agent Scholarship, Mora Scholarship, Diya Scholarship, FEF Scholarship, WWF Scholarship, HBL Scholarship, and Prime Minister's Youth Laptop Scheme Phase-IV. Verify exact annual deadlines and eligibility directly with Student Affairs/Financial Aid.",
+      "source_url": "https://uotnowshera.edu.pk/scholarships/",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-academic-rules-013",
+      "category": "academic_rules",
+      "title": "Attendance, Grading, Examination & Probation Rules (Prospectus)",
+      "content": "Medium of instruction: English (English or Urdu allowed for Pakistan Studies & Islamic Studies). Regular semesters: Fall and Spring (18 weeks each; >=16 study weeks; 9th week Mid-Terms, 18th week Finals). Summer semester: 8 weeks, max 2 subjects. Normal load: 15–18 credit hours (max 21 with Dean/HoD approval). Attendance: Minimum 75% required in each course to appear in final exam; shortage results in grade F. Theory marks distribution: 25% Sessional, 25% Mid-Term, 50% Final-Term. Lab marks distribution: 25% Sessional, 25% Mid-Term, 25% Final-Term, 25% Viva Voce. GPA scale: 0.00 to 4.00; minimum 2.00 CGPA required for graduation and good standing. Course improvement allowed only for grades below C (max 6 courses in 4-year program, marked R). Probation: CGPA < 2.00 leads to 1st Probation -> 2nd Probation -> 1-year demotion -> dropped from university. Graduation (B.Sc. Engg. Tech.): 130–140 credit hours, CGPA >= 2.00, 6 credit hours Final Year Project, and 1,280 hours (32 weeks) Supervised Industrial/Field Training; min 4 years, max 7 years.",
+      "source_url": "http://uotnowshera.edu.pk/wp-content/uploads/2018/07/UoT-Prospectus.pdf",
+      "source_document": "UoT-Prospectus.pdf",
+      "last_verified": "2026-11-24",
+      "information_status": "historical"
+    },
+    {
+      "id": "uot-calendar-2026-27-014",
+      "category": "academic_calendar",
+      "title": "Official Academic Calendar 2026–27 (Fall 2026, Spring 2027, Summer 2027)",
+      "content": "Fall 2026: Classes Sep 14, 2026 – Jan 8, 2027; Course Reg till Sep 25, 2026; Withdrawal till Oct 23, 2026; Mid-Terms Nov 9–15, 2026; Finals Jan 11–17, 2027; Results Jan 25–31, 2027; Break Jan 18–24, 2027. Spring 2027: Classes Jan 25, 2027 – May 21, 2027; Course Reg till Feb 5, 2027; Withdrawal till Mar 5, 2027; Mid-Terms Mar 22–28, 2027; Finals May 24–30, 2027; Results Jun 7–13, 2027; Summer Vacations Jun 14 – Sep 5, 2027. Summer 2027: Classes Jun 14 – Aug 13, 2027; Mid-Terms Jul 12–18, 2027; Finals Aug 16–22, 2027; Results Aug 30 – Sep 5, 2027.",
+      "academic_session": "2026-27",
+      "source_url": "https://uotnowshera.edu.pk/wp-content/uploads/2026/09/Academic-Calendar-2026-27.pdf",
+      "source_document": "Academic-Calendar-2026-27.pdf",
+      "pdf_page": 1,
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-facilities-015",
+      "category": "campus_facilities",
+      "title": "Campus Facilities — Hostels, Transport, Labs, Library, Sports & Cafeteria",
+      "content": "Student Hostel: Accommodates ~150 students in fully furnished 3-student rooms with dressing area, attached bathroom, and no-profit-no-loss mess. Separate Staff Hostel for single faculty/staff. Transport: 32-seater student pick-and-drop bus, 16-seater air-conditioned Hiace for faculty, and 24/7 emergency ambulance. Classrooms: Wi-Fi-enabled multimedia classrooms. Laboratories: Dedicated hands-on labs for Electrical, Mechanical, Electronics, Civil, Information, and Energy Engineering Technology. Library: Well-equipped campus library plus HEC Digital Library access. Sports & Cafeteria: Football, cricket, and badminton grounds; indoor gymnasium (table tennis, volleyball, gym); hygienic self-service cafeteria.",
+      "source_url": "https://uotnowshera.edu.pk/facilities/",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-cdc-placement-016",
+      "category": "internships_and_placement",
+      "title": "Career Development Centre (CDC), ORIC & Industrial Training Services",
+      "content": "The Career Development Centre (CDC) bridges academia and industry by providing career counseling, mentoring, CV/cover letter workshops, mock interviews, soft skills and leadership training, industrial visits, internship placement, career fairs, recruitment drives, employer info sessions, entrepreneurship seminars, alumni interactions, and scholarship guidance. ORIC and the Industrial Liaison Office promote triple-helix applied research and student/faculty startups. B.Sc. Engineering Technology degrees also require compulsory Supervised Industrial Training (SIT) in recognized organizations.",
+      "source_url": "https://uotnowshera.edu.pk/cdc/",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    },
+    {
+      "id": "uot-contacts-017",
+      "category": "contacts",
+      "title": "Official Contact Information & Admin Directory (UoT Nowshera)",
+      "content": "Address: Shuhada-e-Army Public School University of Technology, Ex-Adamjee Paper and Board Mill, Amangarh 24100, Nowshera, KP, Pakistan. Main Phone: (0923) 560301, (0923) 561038; Fax: (0923) 560303; General Email: info@uotnowshera.edu.pk. Admissions: admissions@uotnowshera.edu.pk, WhatsApp +92 331-9101489, Online Form Support: 0332-9392408 / 0334-9125862 / 0333-9885248. VC Office: Prof. Dr. Saeed Badshah (Ext 102, vc@uotnowshera.edu.pk); PS to VC: Mr. Rehanullah (Ext 103, pstovc@uotnowshera.edu.pk). Deputy Registrar: Mr. Tauheed Ur Rehman (Ext 111, dre@uotnowshera.edu.pk). Assistant Treasurer: Mr. Mehran Khan (Ext 105, mehran@uotnowshera.edu.pk). Additional Director QEC: Dr. Naveed Jan (naveed.jan@uotnowshera.edu.pk). IT System Administrator: Mr. Wajid Ali Taj. Public Information Officer: Mr. Amad Hamza.",
+      "source_url": "https://uotnowshera.edu.pk/admin-directory/",
+      "last_verified": "2026-11-24",
+      "information_status": "current"
+    }
+  ]
+}

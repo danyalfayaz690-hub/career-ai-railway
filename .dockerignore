@@ -1,0 +1,18 @@
+# Build context = repository root. Keep secrets, local data and build junk out of images.
+.git
+.github
+.env
+.env.*
+!.env.example
+**/.venv
+**/venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/node_modules
+**/dist
+**/*.log
+backend/tests
+database/*.sqlite3
+database/uploads
+database/*.csv

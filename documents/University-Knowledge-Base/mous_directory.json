@@ -1,0 +1,176 @@
+{
+  "institution": "Shuhada-e-APS University of Technology, Nowshera (UoT Nowshera)",
+  "source_pdf": "Mou all august 26.pdf (PDF pages 34-81)",
+  "mous": [
+    {
+      "id": "mou-heu",
+      "partner": "Harbin Engineering University (College of Nuclear Science and Technology, Harbin, China)",
+      "aliases": ["harbin", "harbin engineering university", "heu", "china", "nuclear"],
+      "signed_date": "2025-05-21 (scanned page 35 shows 21/5/2025 and 21/5/2626)",
+      "duration": "5 years from date of signature (renewable by mutual consent; 6 months written notice to terminate)",
+      "focus_areas": [
+        "Academic and research collaboration in nuclear disciplines and related fields",
+        "Student and faculty exchange programs, academic visits, and joint supervision",
+        "Joint research projects, scientific publications, seminars, workshops, and joint labs/innovation centers"
+      ],
+      "pdf_pages": "34-35"
+    },
+    {
+      "id": "mou-uet-mardan",
+      "partner": "University of Engineering and Technology (UET) Mardan",
+      "aliases": ["uet mardan", "uet", "mardan"],
+      "signed_date": "2026-02-03",
+      "duration": "3 years from date of signing (extendable/shortenable by mutual consent; 3 months prior written notice to terminate)",
+      "focus_areas": [
+        "Joint research, faculty development/training, curriculum alignment, and joint incubation/startups",
+        "Student employability through skills training, internships, and industry linkages",
+        "Shared access to labs, workshops, equipment, digital libraries, and research databases",
+        "Energy, technology, or AI PC-1/development projects first considered for G2G assignment to UET Mardan if capacity exists"
+      ],
+      "pdf_pages": "36-39"
+    },
+    {
+      "id": "mou-mirai-centre",
+      "partner": "Mirai Centre (Private) Limited",
+      "aliases": ["mirai", "mirai centre", "mirai center", "japanese", "language", "asw global"],
+      "signed_date": "2025-11-21 (witness/focal date 21/4/25 also appears on page 44)",
+      "duration": "Valid from execution until terminated by either party upon 1 month written notice",
+      "focus_areas": [
+        "Japanese language training for UoT Nowshera students and cultural exchange",
+        "Training programs, internships, student/faculty exchanges, short courses, workshops, and joint research",
+        "Coordinated via UoT-N ORIC (oric@uotnowshera.edu.pk) and Chairman / Director of Mirai Centre"
+      ],
+      "pdf_pages": "40-44"
+    },
+    {
+      "id": "mou-zfa-pakistan",
+      "partner": "Zakat Foundation of America - Pakistan (ZFA Pakistan)",
+      "aliases": ["zakat foundation", "zakat foundation of america", "zfa", "zfa pakistan"],
+      "signed_date": "Not explicitly dated on signatory page (page 47)",
+      "duration": "2 years from date of signing (terminable by either party on 30 days written/email notice)",
+      "focus_areas": [
+        "Sharing skill development, internship, scholarship, or employment opportunities with UoT students/graduates",
+        "Project collaboration, combined research, seminars/workshops/conferences, and publication exchange",
+        "ZFA Student Ambassadors, Student Circles, and campus representation"
+      ],
+      "pdf_pages": "45-47"
+    },
+    {
+      "id": "mou-res-peshawar",
+      "partner": "Real Engineering Services Peshawar (RES)",
+      "aliases": ["real engineering", "real engineering services", "res", "solar", "peshawar"],
+      "signed_date": "2025-10-08",
+      "duration": "5 years (2025-10-08 to 2030-10-08; extendable/modifiable by mutual consent)",
+      "focus_areas": [
+        "Supervised Industrial Trainings (SIT), internships, industry visits, and Final Year Projects (FYPs)",
+        "Solar solutions and technology/telecom industry exposure, mentoring, and curriculum feedback",
+        "Coordinated with UoT ORIC and Career Development Center (CDC)"
+      ],
+      "pdf_pages": "48-50"
+    },
+    {
+      "id": "mou-mobiserve",
+      "partner": "Mobiserve Pakistan",
+      "aliases": ["mobiserve", "mobiserve pakistan", "telecom", "tower", "towers"],
+      "signed_date": "2025-09-11 (September 2025)",
+      "duration": "5 years (September 2025 to September 2030; extendable/modifiable by mutual consent)",
+      "focus_areas": [
+        "Internships, Supervised Industrial Trainings (SIT), jobs, industry visits, and FYPs in telecom/O&M",
+        "Technical training, workshops, mentoring, and curriculum alignment with industry needs",
+        "Coordinated via UoT ORIC and Career Development Center (CDC)"
+      ],
+      "pdf_pages": "51-53"
+    },
+    {
+      "id": "mou-nayatel",
+      "partner": "Nayatel",
+      "aliases": ["nayatel", "ftth", "fiber", "islamabad"],
+      "signed_date": "2025-07-04 (04 July 2025; scanned signature block also shows 4/7/2015)",
+      "duration": "5 years from execution, continuing thereafter unless terminated by either party",
+      "focus_areas": [
+        "Merit-based placement opportunities, industrial visits/study tours, career fairs, and recruitment drives",
+        "Applied/industrial R&D, sharing updated CV bank and relevant FYPs, and student development programs",
+        "Industry-specific advocacy studies and syllabus/market alignment"
+      ],
+      "pdf_pages": "54-57"
+    },
+    {
+      "id": "mou-mrc-icmpd",
+      "partner": "Migrant Resource Centre (MRC) Pakistan (EU-funded, ICMPD-implemented, under MOPHRD / Punjab LHRD)",
+      "aliases": ["mrc", "migrant resource centre", "migrant resource center", "icmpd", "migration", "safe migration"],
+      "signed_date": "2025-07-24 (scanned line also shows 24/07/2015)",
+      "duration": "Executed 24-07-2025; automatically renewed yearly unless 1 month written notice is given",
+      "focus_areas": [
+        "Awareness sessions, individual/group counselling, seminars, and workshops on safe & legal migration and risks of irregular migration",
+        "Information on study abroad options, overseas scholarships, and legal job opportunities",
+        "Six-monthly joint awareness plan and migration-related student research support"
+      ],
+      "pdf_pages": "58-62"
+    },
+    {
+      "id": "mou-sidb-kp",
+      "partner": "Small Industries Development Board (SIDB), Government of Khyber Pakhtunkhwa",
+      "aliases": ["sidb", "small industries", "small industries development board", "kp", "khyber pakhtunkhwa", "sme"],
+      "signed_date": "2025-03-12",
+      "duration": "3 years (2025-03-12 to 2028-03-11; 3 months prior written notice to terminate)",
+      "focus_areas": [
+        "Industry-academia linkages, internships, SIT, and industrial research for SMEs/small industries",
+        "Single room/office space and infrastructure at Small Industries Estate Peshawar for ORIC-UoT-N liaison and student research",
+        "At least one research project at Small Industries Estate Peshawar per academic year, workshops, and IPR protection"
+      ],
+      "pdf_pages": "63-66"
+    },
+    {
+      "id": "mou-aspire-institute",
+      "partner": "Aspire Institute (Cambridge, MA, USA)",
+      "aliases": ["aspire", "aspire institute", "cambridge", "usa"],
+      "signed_date": "2022-12-23 (Term clause 3.1 cites 21 December 2022)",
+      "duration": "1 year from effective date unless extended in writing or terminated on 30 days written notice",
+      "focus_areas": [
+        "Project deliverables/activities under Statement of Work (SOW) and presentations/outreach across colleges/schools in Pakistan",
+        "Complimentary annual event presentations and reciprocal co-branding/partner logo use",
+        "Coordinated with Mr. Muhammad Bilal as focal person"
+      ],
+      "pdf_pages": "67-72"
+    },
+    {
+      "id": "mou-ncci",
+      "partner": "Nowshera Chamber of Commerce and Industry (NCCI)",
+      "aliases": ["ncci", "nowshera chamber", "chamber of commerce", "nowshera"],
+      "signed_date": "Undated on document (signed by VC UoT Nowshera and President NCCI)",
+      "duration": "Operative for 3 years unless terminated with 1 month prior notice (extendable by mutual understanding)",
+      "focus_areas": [
+        "Joint research projects for industry problem-solving and commercialization (equal commercialization share on supported innovations)",
+        "Internships and job placements in NCCI member companies, job fairs, workshops, and scholarship support",
+        "Shared testing/labs for events and NCCI input on updating UoT syllabi to market needs"
+      ],
+      "pdf_pages": "73-75"
+    },
+    {
+      "id": "mou-itap",
+      "partner": "Information Technology Association Pakhtunkhwa (ITAP)",
+      "aliases": ["itap", "information technology association", "it association", "freelancing"],
+      "signed_date": "2021-11-12",
+      "duration": "3 years (November 2021 to October 2024; extendable/modifiable by mutual consent)",
+      "focus_areas": [
+        "Bridging fresh graduates and KP IT employers through skills training, freelancing, and industry exposure",
+        "Internship trainee identification/placement, employer networking, and upskilling feedback",
+        "Joint coordination of online/in-person freelancing-to-employment activities"
+      ],
+      "pdf_pages": "76-78"
+    },
+    {
+      "id": "mou-oxygen-business-tech",
+      "partner": "Oxygen Business Technology (Pvt.) Limited, Peshawar",
+      "aliases": ["oxygen", "oxygen business technology", "erp", "campus management"],
+      "signed_date": "2023-05-26",
+      "duration": "5 years (2023-05-26 to 2028-05-26; extendable/modifiable by mutual consent)",
+      "focus_areas": [
+        "Supervised Industrial Trainings (SIT), Final Year Projects (FYPs), and graduate employability in software/EdTech/ERP/Campus Management",
+        "Skills training, freelancing-to-employment coordination, and employer network linkages",
+        "Signed with HOD Information Engineering Technology & CEO Oxygen Business Technology"
+      ],
+      "pdf_pages": "79-81"
+    }
+  ]
+}
