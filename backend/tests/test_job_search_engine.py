@@ -216,6 +216,79 @@ def test_search_jobs_applies_filters_sort_and_pagination(monkeypatch):
     assert filtered["total_unfiltered"] == 30  # how many the sources returned overall
 
 
+def test_description_only_lookalikes_are_dropped(monkeypatch):
+    """A sales job whose blurb merely mentions 'python' must not appear for a python query."""
+    monkeypatch.setenv("JOOBLE_API_KEY", "k")
+    today = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
+    jobs = [
+        {
+            "id": "junk", "title": "Business Development Executive", "company": "Acme",
+            "location": "Karachi", "link": "https://jooble.org/desc/junk",
+            "snippet": "Engineers and Python developers are welcome to apply for this sales role.",
+            "salary": "", "updated": today.isoformat(),
+        },
+        {
+            "id": "real", "title": "Python Developer", "company": "Globex",
+            "location": "Lahore", "link": "https://jooble.org/desc/real",
+            "snippet": "Build services.", "salary": "",
+            "updated": (today - timedelta(days=1)).isoformat(),
+        },
+    ]
+
+    def handler(request):
+        return httpx.Response(200, json={"jobs": jobs})
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    result = asyncio.run(search_jobs("python developer", "Pakistan"))
+    assert result["total"] == 1
+    assert result["jobs"][0]["id"] == "jooble:real"
+    assert result["total_unfiltered"] == 1  # the lookalike never enters the pool
+
+
+def test_relevance_sort_puts_the_best_title_match_first(monkeypatch):
+    monkeypatch.setenv("JOOBLE_API_KEY", "k")
+    today = datetime.now(timezone.utc).replace(hour=12, minute=0, second=0, microsecond=0)
+    jobs = [
+        {
+            "id": "broad", "title": "Python Engineer", "company": "Acme",
+            "location": "Lahore", "link": "https://jooble.org/desc/broad",
+            "snippet": "Ship code.", "salary": "", "updated": today.isoformat(),
+        },
+        {
+            "id": "exact", "title": "Python Developer", "company": "Globex",
+            "location": "Karachi", "link": "https://jooble.org/desc/exact",
+            "snippet": "Ship code.", "salary": "",
+            "updated": (today - timedelta(days=3)).isoformat(),
+        },
+    ]
+
+    def handler(request):
+        return httpx.Response(200, json={"jobs": jobs})
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    # relevance: 'Python Developer' matches both query terms (5.0) over the
+    # newer 'Python Engineer' (2.5) — score beats recency here
+    relevance = asyncio.run(search_jobs("python developer", "Pakistan", sort="relevance"))
+    assert [j["id"] for j in relevance["jobs"]] == ["jooble:exact", "jooble:broad"]
+    # newest keeps the explicit recency order
+    newest = asyncio.run(search_jobs("python developer", "Pakistan", sort="newest"))
+    assert [j["id"] for j in newest["jobs"]] == ["jooble:broad", "jooble:exact"]
+
+
 # ---------- scraped boards: parsing fixture HTML ----------
 
 ROZEE_FIXTURE = """<!doctype html>
@@ -478,7 +551,7 @@ def test_brightspyre_falls_back_to_the_second_url_when_first_fails(monkeypatch):
             super().__init__(*args, **kwargs)
 
     monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
-    result = asyncio.run(search_jobs("python", "Pakistan"))
+    result = asyncio.run(search_jobs("engineer", "Pakistan"))
     assert "BrightSpyre" in result["sources_used"]
     assert any(j["source_name"] == "BrightSpyre" for j in result["jobs"])
     assert calls == ["new.brightspyre.com", "www.brightspyre.com"]  # primary then fallback

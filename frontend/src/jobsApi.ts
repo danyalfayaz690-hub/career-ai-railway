@@ -5,7 +5,7 @@ export type Freshness = "recent" | "older" | "old" | "unknown";
 
 export type EmploymentType = "Full-time" | "Part-time" | "Internship" | "Freelance / Contract";
 export type WorkMode = "Remote" | "Hybrid" | "On-site";
-export type SortOption = "newest" | "oldest";
+export type SortOption = "relevance" | "newest" | "oldest";
 
 export interface JobSearchFilters {
   employment_type?: EmploymentType;

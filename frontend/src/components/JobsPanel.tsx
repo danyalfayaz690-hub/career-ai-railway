@@ -404,7 +404,7 @@ export const JobsPanel: React.FC = () => {
   const [keywords, setKeywords] = useState("");
   const [location, setLocation] = useState("Pakistan");
   const [filters, setFilters] = useState<JobSearchFilters>({}); // draft shown in the filter panel
-  const [sort, setSort] = useState<SortOption>("newest");
+  const [sort, setSort] = useState<SortOption>("relevance");
   const [request, setRequest] = useState<SearchRequest | null>(null); // applied search being fetched
   const [data, setData] = useState<JobSearchResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -529,7 +529,8 @@ export const JobsPanel: React.FC = () => {
 
   function loadSaved(search: SavedSearch) {
     const { sort: savedSort, ...savedFilters } = search.filters;
-    const nextSort: SortOption = savedSort === "oldest" ? "oldest" : "newest";
+    const nextSort: SortOption =
+      savedSort === "oldest" ? "oldest" : savedSort === "newest" ? "newest" : "relevance";
     setKeywords(search.keywords);
     setLocation(search.location);
     setFilters(savedFilters);
@@ -816,6 +817,7 @@ export const JobsPanel: React.FC = () => {
                     onChange={(e) => changeSort(e.target.value as SortOption)}
                     className="h-9 rounded-lg border border-line-strong bg-surface px-2 text-xs text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus/40"
                   >
+                    <option value="relevance">Most relevant</option>
                     <option value="newest">Newest first</option>
                     <option value="oldest">Oldest first</option>
                   </select>
