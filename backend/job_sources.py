@@ -39,6 +39,10 @@ DESCRIPTION_MAX_CHARS = 600
 MAX_RESULTS = 100
 MAX_PAGE_SIZE = 50
 HTTP_TIMEOUT_SECONDS = 8.0
+# Scraped boards are full HTML pages on third-party sites: give them more time,
+# follow a few redirect hops, and retry once when the server is flaky.
+SCRAPE_TIMEOUT_SECONDS = 15.0
+SCRAPE_MAX_REDIRECTS = 3
 RECENT_DAYS = 14
 OLDER_THAN_DAYS = 60
 
@@ -644,16 +648,43 @@ def parse_job_board_html(
     return jobs
 
 
+async def _scrape_get(client: httpx.AsyncClient, url: str) -> httpx.Response:
+    """GET with browser headers: a few redirect hops, longer timeout, one retry
+    on timeouts/connection errors/5xx so a flaky board does not fail the search."""
+    current = url
+    last_error: Optional[Exception] = None
+    for attempt in range(2):
+        try:
+            resp = await client.get(current, headers=SCRAPE_HEADERS, timeout=SCRAPE_TIMEOUT_SECONDS)
+            hops = 0
+            while resp.status_code in (301, 302, 303, 307, 308) and hops < SCRAPE_MAX_REDIRECTS:
+                location_url = resp.headers.get("location")
+                if not location_url:
+                    break
+                current = urljoin(current, location_url)
+                resp = await client.get(current, headers=SCRAPE_HEADERS, timeout=SCRAPE_TIMEOUT_SECONDS)
+                hops += 1
+            if resp.status_code >= 500 and attempt == 0:
+                last_error = httpx.HTTPStatusError(
+                    f"status {resp.status_code}", request=resp.request, response=resp,
+                )
+                continue  # one retry on server errors
+            resp.raise_for_status()
+            return resp
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            last_error = exc
+            if attempt == 1:
+                raise
+    if last_error is not None:
+        raise last_error
+    raise httpx.TransportError(f"scrape request failed for {url}")
+
+
 async def fetch_scraped_board(
     client: httpx.AsyncClient, spec: Dict[str, str], keywords: str, now: datetime,
 ) -> List[Dict[str, Any]]:
     url = spec["search_url"].format(q=quote_plus(keywords or "jobs"))
-    resp = await client.get(url, headers=SCRAPE_HEADERS)
-    if resp.status_code in (301, 302, 303, 307, 308):
-        location_url = resp.headers.get("location")
-        if location_url:
-            resp = await client.get(urljoin(url, location_url), headers=SCRAPE_HEADERS)
-    resp.raise_for_status()
+    resp = await _scrape_get(client, url)
     return parse_job_board_html(
         resp.text,
         source=spec["id"],
@@ -911,7 +942,11 @@ async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
     jobs: List[Dict[str, Any]] = []
     for name, result in zip(names, results):
         if isinstance(result, Exception):
-            logger.warning("%s job search failed: %s", name, type(result).__name__)
+            detail = str(result).strip().replace("\n", " ")[:180]
+            logger.warning(
+                "%s job search failed: %s%s",
+                name, type(result).__name__, f": {detail}" if detail else "",
+            )
             warnings.append(f"{name} is unavailable right now. Try again later.")
             continue
         if result is None:
