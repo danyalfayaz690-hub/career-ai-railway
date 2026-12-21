@@ -572,10 +572,13 @@ export const JobsPanel: React.FC = () => {
   return (
     <section aria-labelledby="live-jobs-heading" className="flex flex-col gap-4">
       <div>
-        <h2 id="live-jobs-heading" className="font-display text-xl font-semibold text-ink">
-          Live jobs & opportunities
+        <h2
+          id="live-jobs-heading"
+          className="marker font-display text-xl font-semibold tracking-tight text-ink"
+        >
+          Live jobs &amp; opportunities
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted">
+        <p className="mt-3 text-sm leading-relaxed text-muted">
           Search jobs from official APIs and Pakistan's top boards. Every listing shows its source — we never invent
           jobs.
         </p>
@@ -856,7 +859,7 @@ export const JobsPanel: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <ul className="flex flex-col gap-3">
+                  <ul className="stagger flex flex-col gap-3">
                     {data.jobs.map((job) => (
                       <JobCard key={job.id} job={job} />
                     ))}

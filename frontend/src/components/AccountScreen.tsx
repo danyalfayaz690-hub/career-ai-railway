@@ -265,7 +265,7 @@ export function AccountScreen({ student, onSignedOut }: { student: Student; onSi
     .join("");
 
   return (
-    <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto">
+    <div className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-10 pt-5 lg:px-10 lg:pt-10">
         {notice && (
           <p
