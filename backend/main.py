@@ -102,7 +102,7 @@ app.include_router(career_router)
 # Student accounts (login required for everything under /api/student except register and login)
 app.include_router(student_router)
 
-# Live Jobs (login required; uses only official job APIs and permitted search links)
+# Live Jobs (login required; official job APIs, scraped job boards and search links)
 app.include_router(job_router)
 
 # Voice transcription fallback (login required; audio is never stored)

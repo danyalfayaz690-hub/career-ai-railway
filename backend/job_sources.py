@@ -1,10 +1,15 @@
-"""Live Jobs module: official job APIs, link-out search pages, normalisation and caching.
+"""Live Jobs module: official job APIs, scraped job-board search pages, filters, sorting,
+pagination and caching.
 
 Rules this module follows:
-- Only listings returned by an official, documented API are shown. Nothing is generated or
-  invented. Missing fields are reported as "Not specified", never guessed.
-- No web scraping of job boards. Platforms without an API are offered as links that open
-  the platform's own search page.
+- Only listings returned by an official, documented API or parsed from a job board's own
+  search results page are shown. Nothing is generated or invented. Missing fields are
+  reported as "Not specified", never guessed.
+- Boards without a documented API (Rozee.pk, Mustakbil, BrightSpyre) are read directly at
+  their own search URLs. The HTML is parsed defensively (JSON-LD first, then card markup);
+  records without a working https application link are dropped rather than guessed.
+- Platforms that are not read at all are offered as links that open the platform's own
+  search page.
 - API keys come from environment variables only and are never sent to the browser.
 - Every listing states where it came from and when it was fetched. A listing is never called
   "verified" just because it came from a known platform.
@@ -14,21 +19,25 @@ from __future__ import annotations
 
 import asyncio
 import html
+import json
 import logging
 import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
+from math import ceil
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import quote_plus, urlparse
+from urllib.parse import quote_plus, urljoin, urlparse
 
 import httpx
+from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
 
 NOT_SPECIFIED = "Not specified"
 DESCRIPTION_MAX_CHARS = 600
-MAX_RESULTS = 50
+MAX_RESULTS = 100
+MAX_PAGE_SIZE = 50
 HTTP_TIMEOUT_SECONDS = 8.0
 RECENT_DAYS = 14
 OLDER_THAN_DAYS = 60
@@ -41,6 +50,9 @@ ADZUNA_COUNTRY_BY_LOCATION = {
     "canada": "ca", "australia": "au", "india": "in",
     "singapore": "sg", "germany": "de",
 }
+
+# Locations already served by an international API; Pakistan boards are skipped for these.
+INTERNATIONAL_LOCATIONS = {"remote", "worldwide", "international"}
 
 
 # ---------------------------------------------------------------------------
@@ -78,6 +90,29 @@ def build_link_platforms(keywords: str, location: str) -> List[Dict[str, str]]:
 
 
 # ---------------------------------------------------------------------------
+# Scraped boards (job boards without a documented search API)
+# ---------------------------------------------------------------------------
+
+SCRAPE_SOURCES: List[Dict[str, str]] = [
+    {"id": "rozee", "name": "Rozee.pk", "enabled_env": "JOB_SOURCE_ROZEE_ENABLED",
+     "search_url": "https://www.rozee.pk/job/jsearch/q/{q}"},
+    {"id": "mustakbil", "name": "Mustakbil", "enabled_env": "JOB_SOURCE_MUSTAKBIL_ENABLED",
+     "search_url": "https://www.mustakbil.com/jobs/search?keyword={q}"},
+    {"id": "brightspyre", "name": "BrightSpyre", "enabled_env": "JOB_SOURCE_BRIGHTSPYRE_ENABLED",
+     "search_url": "https://www.brightspyre.com/jobs?keyword={q}"},
+]
+
+SCRAPE_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
+
+
+# ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
 
@@ -96,8 +131,8 @@ def _cache_ttl_seconds() -> int:
 
 
 def source_status() -> List[Dict[str, Any]]:
-    """Which API sources are configured. Reports configuration only, never the key values."""
-    return [
+    """Which sources are configured. Reports configuration only, never the key values."""
+    status: List[Dict[str, Any]] = [
         {
             "id": "remotive", "name": "Remotive", "type": "api",
             "configured": _env_flag("JOB_SOURCE_REMOTIVE_ENABLED", True),
@@ -115,6 +150,13 @@ def source_status() -> List[Dict[str, Any]]:
             "setup": "Request an API key from Jooble and set JOOBLE_API_KEY.",
         },
     ]
+    for spec in SCRAPE_SOURCES:
+        status.append({
+            "id": spec["id"], "name": spec["name"], "type": "scrape",
+            "configured": _env_flag(spec["enabled_env"], True),
+            "setup": "No key needed. Read directly from the site's own search results page.",
+        })
+    return status
 
 
 # ---------------------------------------------------------------------------
@@ -241,7 +283,7 @@ def normalize_job(
     source_name: str,
     now: Optional[datetime] = None,
 ) -> Optional[Dict[str, Any]]:
-    """Map one API record onto the shared shape. Returns None when the record is unusable."""
+    """Map one API/HTML record onto the shared shape. Returns None when unusable."""
     url = safe_https_url(apply_url)
     title_text = clean_text(title, 200)
     if not url or not title_text:
@@ -264,13 +306,13 @@ def normalize_job(
         "work_mode": _work_mode(title_text, loc_text, clean_text(raw_employment)),
         "salary": salary or NOT_SPECIFIED,
         "posted_at": posted.date().isoformat() if posted else NOT_SPECIFIED,
-        "deadline": NOT_SPECIFIED,  # none of the connected APIs provides a deadline
+        "deadline": NOT_SPECIFIED,  # none of the connected sources provides a deadline
         "freshness": freshness,
         "source": source,
         "source_name": source_name,
         "apply_url": url,
         "fetched_at": now.isoformat(timespec="seconds"),
-        "verification": "Listed by the source API. We have not checked this application link.",
+        "verification": "Listed by the source. We have not checked this application link.",
     }
 
 
@@ -372,14 +414,441 @@ async def fetch_jooble(client: httpx.AsyncClient, keywords: str, location: str, 
 
 
 # ---------------------------------------------------------------------------
+# Scraped board parsers (JSON-LD first, then defensive card markup)
+# ---------------------------------------------------------------------------
+
+_CONTAINER_CLASS_RE = re.compile(r"job|vacanc|listing|search[-_]?result|career[-_]?item", re.I)
+_COMPANY_CLASS_RE = re.compile(r"company|employer|organisation|organization|hiring", re.I)
+_LOCATION_CLASS_RE = re.compile(r"location|city|place|address|addr(?!ess)", re.I)
+_SALARY_CLASS_RE = re.compile(r"salary|wage|ctc|stipend|compensation|pay(?!load)", re.I)
+_DESC_CLASS_RE = re.compile(r"desc|summary|snippet|details|overview", re.I)
+_TYPE_CLASS_RE = re.compile(r"job[-_]?type|employment[-_]?type|position[-_]?type", re.I)
+_POSTED_CLASS_RE = re.compile(r"posted|publish|date|time|ago", re.I)
+_RELATIVE_AGO_RE = re.compile(
+    r"(\d+)\s*(minute|hour|day|week|month)s?\s+ago", re.I
+)
+_RELATIVE_DELTA = {
+    "minute": lambda n: timedelta(minutes=n),
+    "hour": lambda n: timedelta(hours=n),
+    "day": lambda n: timedelta(days=n),
+    "week": lambda n: timedelta(weeks=n),
+    "month": lambda n: timedelta(days=30 * n),
+}
+# Job detail links almost always carry a numeric id; index/search pages do not.
+_JOB_HREF_RE = re.compile(r"/jobs?/", re.I)
+
+
+def _class_text(container: Any, pattern: str) -> str:
+    rx = re.compile(pattern, re.I)
+    for el in container.find_all(True):
+        cls = " ".join(el.get("class") or [])
+        if cls and rx.search(cls):
+            text = clean_text(el.get_text(" ", strip=True))
+            if text:
+                return text
+    return ""
+
+
+def _container_posted(container: Any, now: datetime) -> Optional[str]:
+    tag = container.find("time")
+    if tag is not None:
+        parsed = _parse_date(tag.get("datetime") or clean_text(tag.get_text(" ", strip=True)))
+        if parsed:
+            return parsed.isoformat(timespec="seconds")
+    text = _class_text(container, _POSTED_CLASS_RE.pattern)
+    if text:
+        parsed = _parse_date(text)
+        if parsed:
+            return parsed.isoformat(timespec="seconds")
+        match = _RELATIVE_AGO_RE.search(text)
+        if match:
+            amount = int(match.group(1))
+            unit = match.group(2).lower()
+            return (now - _RELATIVE_DELTA[unit](amount)).isoformat(timespec="seconds")
+    return None
+
+
+def _jsonld_salary(value: Any) -> str:
+    if not value:
+        return NOT_SPECIFIED
+    if isinstance(value, str):
+        return clean_text(value, 120) or NOT_SPECIFIED
+    if isinstance(value, dict):
+        inner = value.get("value") if isinstance(value.get("value"), dict) else value
+        try:
+            lo = float(inner.get("minValue")) if inner.get("minValue") not in (None, "") else None
+            hi = float(inner.get("maxValue")) if inner.get("maxValue") not in (None, "") else None
+        except (TypeError, ValueError):
+            lo = hi = None
+        currency = value.get("currency") or inner.get("currency") or ""
+        if lo is None and hi is None:
+            return NOT_SPECIFIED
+        if lo is not None and hi is not None:
+            text = f"{lo:,.0f} – {hi:,.0f}"
+        else:
+            text = f"{lo if lo is not None else hi:,.0f}"
+        return clean_text(f"{text} {currency}".strip(), 120)
+    return NOT_SPECIFIED
+
+
+def _jsonld_location(value: Any) -> str:
+    if isinstance(value, list):
+        value = value[0] if value else None
+    if isinstance(value, dict):
+        address = value.get("address", value)
+        if isinstance(address, dict):
+            parts = [
+                str(address[key])
+                for key in ("addressLocality", "addressRegion", "addressCountry")
+                if address.get(key)
+            ]
+            if parts:
+                return ", ".join(parts)
+            return clean_text(json.dumps(address, ensure_ascii=False), 200)
+        return clean_text(address, 200)
+    return clean_text(value, 200)
+
+
+def _parse_json_ld(soup: Any, *, source: str, source_name: str, now: datetime) -> List[Dict[str, Any]]:
+    jobs: List[Dict[str, Any]] = []
+    for script in soup.find_all("script", type="application/ld+json"):
+        raw = script.string or script.get_text() or ""
+        try:
+            data = json.loads(raw)
+        except (json.JSONDecodeError, TypeError):
+            continue
+        items = data if isinstance(data, list) else [data]
+        for item in list(items):
+            if isinstance(item, dict) and isinstance(item.get("@graph"), list):
+                items.extend(x for x in item["@graph"] if isinstance(x, dict))
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            item_type = item.get("@type")
+            types = item_type if isinstance(item_type, list) else [item_type]
+            if "JobPosting" not in types:
+                continue
+            hiring = item.get("hiringOrganization")
+            company = None
+            if isinstance(hiring, dict):
+                company = hiring.get("name")
+            elif isinstance(hiring, str):
+                company = hiring
+            employment = item.get("employmentType")
+            if isinstance(employment, list):
+                employment = " ".join(str(x) for x in employment)
+            job = normalize_job(
+                source=source,
+                native_id=item.get("identifier") or item.get("url"),
+                title=item.get("title"),
+                company=company,
+                location=_jsonld_location(item.get("jobLocation")),
+                description=item.get("description"),
+                raw_employment=clean_text(employment),
+                apply_url=item.get("url"),
+                posted_at=item.get("datePosted"),
+                salary=_jsonld_salary(item.get("baseSalary")),
+                source_name=source_name,
+                now=now,
+            )
+            if job:
+                jobs.append(job)
+    return jobs
+
+
+def _job_container_for(anchor: Any) -> Any:
+    node = anchor
+    for _ in range(7):
+        node = node.parent
+        if node is None or not getattr(node, "name", None):
+            return None
+        if node.name == "body":
+            return None
+        cls = " ".join(node.get("class") or []) + " " + (node.get("id") or "")
+        if _CONTAINER_CLASS_RE.search(cls):
+            return node
+    return None
+
+
+def _container_title(container: Any, anchor_text: str) -> str:
+    for heading in container.find_all(["h1", "h2", "h3", "h4", "h5"]):
+        text = clean_text(heading.get_text(" ", strip=True), 200)
+        if len(text) >= 3:
+            return text
+    if len(anchor_text) >= 5:
+        return anchor_text[:200]
+    return ""
+
+
+def _parse_dom_cards(
+    soup: Any, *, source: str, source_name: str, base_url: str, now: datetime,
+    seen_urls: set,
+) -> List[Dict[str, Any]]:
+    jobs: List[Dict[str, Any]] = []
+    for anchor in soup.find_all("a", href=True):
+        href = anchor["href"].strip()
+        if href.startswith(("#", "javascript:", "mailto:", "tel:")):
+            continue
+        url = urljoin(base_url, href)
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or not parsed.netloc:
+            continue
+        if url in seen_urls:
+            continue
+        anchor_text = clean_text(anchor.get_text(" ", strip=True))
+        container = _job_container_for(anchor)
+        if container is None:
+            # Fallback: a link that clearly points at a job detail page (has a numeric id).
+            if not (_JOB_HREF_RE.search(parsed.path) and re.search(r"\d", parsed.path)):
+                continue
+            container = anchor if anchor.name in ("li", "tr", "article") else anchor.find_parent(["li", "tr", "article"])
+            if container is None:
+                continue
+        title = _container_title(container, anchor_text)
+        if not title:
+            continue
+        seen_urls.add(url)
+        job = normalize_job(
+            source=source,
+            native_id=None,
+            title=title,
+            company=_class_text(container, _COMPANY_CLASS_RE.pattern) or None,
+            location=_class_text(container, _LOCATION_CLASS_RE.pattern) or None,
+            description=_class_text(container, _DESC_CLASS_RE.pattern) or None,
+            raw_employment=_class_text(container, _TYPE_CLASS_RE.pattern),
+            apply_url=url,
+            posted_at=_container_posted(container, now),
+            salary=_class_text(container, _SALARY_CLASS_RE.pattern) or NOT_SPECIFIED,
+            source_name=source_name,
+            now=now,
+        )
+        if job:
+            jobs.append(job)
+    return jobs
+
+
+def parse_job_board_html(
+    html_text: str, *, source: str, source_name: str, base_url: str, now: datetime,
+) -> List[Dict[str, Any]]:
+    """Parse one job-board search page. JSON-LD JobPosting blocks first, then card markup.
+
+    Records without a title or a working https application link are dropped, never guessed.
+    """
+    soup = BeautifulSoup(html_text, "html.parser")
+    jobs = _parse_json_ld(soup, source=source, source_name=source_name, now=now)
+    seen = {job["apply_url"] for job in jobs}
+    jobs.extend(_parse_dom_cards(
+        soup, source=source, source_name=source_name, base_url=base_url, now=now,
+        seen_urls=seen,
+    ))
+    return jobs
+
+
+async def fetch_scraped_board(
+    client: httpx.AsyncClient, spec: Dict[str, str], keywords: str, now: datetime,
+) -> List[Dict[str, Any]]:
+    url = spec["search_url"].format(q=quote_plus(keywords or "jobs"))
+    resp = await client.get(url, headers=SCRAPE_HEADERS)
+    if resp.status_code in (301, 302, 303, 307, 308):
+        location_url = resp.headers.get("location")
+        if location_url:
+            resp = await client.get(urljoin(url, location_url), headers=SCRAPE_HEADERS)
+    resp.raise_for_status()
+    return parse_job_board_html(
+        resp.text,
+        source=spec["id"],
+        source_name=spec["name"],
+        base_url=str(resp.url),
+        now=now,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Filters, sorting and pagination
+# ---------------------------------------------------------------------------
+
+EMPLOYMENT_TYPES = ("Full-time", "Part-time", "Internship", "Freelance / Contract")
+WORK_MODES = ("Remote", "Hybrid", "On-site")
+SORT_OPTIONS = ("newest", "oldest")
+
+_FILTER_KEYS = {"employment_type", "work_mode", "entry_level", "min_salary", "max_salary", "posted_within"}
+
+_EMPLOYMENT_CANONICAL = {
+    "full-time": "Full-time", "full time": "Full-time", "fulltime": "Full-time",
+    "part-time": "Part-time", "part time": "Part-time", "parttime": "Part-time",
+    "internship": "Internship", "intern": "Internship",
+    "freelance / contract": "Freelance / Contract", "freelance": "Freelance / Contract",
+    "contract": "Freelance / Contract",
+}
+_WORK_MODE_CANONICAL = {
+    "remote": "Remote", "hybrid": "Hybrid",
+    "on-site": "On-site", "onsite": "On-site", "on site": "On-site",
+}
+ENTRY_LEVEL_RE = re.compile(r"\b(junior|entry|graduate|trainee|fresher|fresh|associate)\b", re.I)
+_SALARY_NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def normalize_filters(raw: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Validate and canonicalise a filter dict. Raises ValueError on anything unknown."""
+    data = dict(raw or {})
+    unknown = set(data) - _FILTER_KEYS - {"sort"}
+    if unknown:
+        raise ValueError(f"Unknown filter: {sorted(unknown)[0]}.")
+    out: Dict[str, Any] = {}
+
+    employment = data.get("employment_type")
+    if employment:
+        key = str(employment).strip().lower()
+        if key not in _EMPLOYMENT_CANONICAL:
+            raise ValueError("Unknown employment type filter.")
+        out["employment_type"] = _EMPLOYMENT_CANONICAL[key]
+
+    work_mode = data.get("work_mode")
+    if work_mode:
+        key = str(work_mode).strip().lower()
+        if key not in _WORK_MODE_CANONICAL:
+            raise ValueError("Unknown work mode filter.")
+        out["work_mode"] = _WORK_MODE_CANONICAL[key]
+
+    if data.get("entry_level"):
+        out["entry_level"] = True
+
+    min_salary = data.get("min_salary")
+    max_salary = data.get("max_salary")
+    try:
+        lo = float(min_salary) if min_salary not in (None, "") else None
+        hi = float(max_salary) if max_salary not in (None, "") else None
+    except (TypeError, ValueError):
+        raise ValueError("Salary filters must be numbers.")
+    if lo is not None and lo < 0 or hi is not None and hi < 0:
+        raise ValueError("Salary filters cannot be negative.")
+    if lo is not None and hi is not None and lo > hi:
+        raise ValueError("Minimum salary cannot exceed maximum salary.")
+    if lo is not None:
+        out["min_salary"] = lo
+    if hi is not None:
+        out["max_salary"] = hi
+
+    posted_within = data.get("posted_within")
+    if posted_within not in (None, ""):
+        try:
+            days = int(posted_within)
+        except (TypeError, ValueError):
+            raise ValueError("Posted-within must be a number of days.")
+        if days < 1 or days > 365:
+            raise ValueError("Posted-within must be between 1 and 365 days.")
+        out["posted_within"] = days
+
+    sort = data.get("sort")
+    if sort:
+        if sort not in SORT_OPTIONS:
+            raise ValueError("Unknown sort option.")
+        out["sort"] = sort
+
+    return out
+
+
+def parse_salary_range(text: Any) -> Optional[Tuple[float, float]]:
+    """Extract (low, high) numbers from a stated salary string; None when not stated."""
+    if not text or text == NOT_SPECIFIED:
+        return None
+    found: List[float] = []
+    for match in _SALARY_NUMBER_RE.findall(str(text))[:2]:
+        try:
+            found.append(float(match.replace(",", "")))
+        except ValueError:
+            continue
+    if not found:
+        return None
+    return min(found), max(found)
+
+
+def apply_filters(jobs: List[Dict[str, Any]], filters: Dict[str, Any], now: Optional[datetime] = None) -> List[Dict[str, Any]]:
+    """Filter listings in place-safe fashion. Listings missing required data are excluded
+    when a filter needs it (never guessed to fit)."""
+    if not filters:
+        return list(jobs)
+    now = now or datetime.now(timezone.utc)
+    employment = filters.get("employment_type")
+    work_mode = filters.get("work_mode")
+    entry_level = bool(filters.get("entry_level"))
+    min_salary = filters.get("min_salary")
+    max_salary = filters.get("max_salary")
+    posted_within = filters.get("posted_within")
+
+    out = []
+    for job in jobs:
+        if employment and job["employment_type"] != employment:
+            continue
+        if work_mode and job["work_mode"] != work_mode:
+            continue
+        if entry_level and not (
+            ENTRY_LEVEL_RE.search(job["title"]) or job["employment_type"] == "Internship"
+        ):
+            continue
+        if min_salary is not None or max_salary is not None:
+            salary_range = parse_salary_range(job["salary"])
+            if salary_range is None:
+                continue  # salary not stated by the source: excluded, never guessed
+            lo, hi = salary_range
+            if min_salary is not None and hi < min_salary:
+                continue
+            if max_salary is not None and lo > max_salary:
+                continue
+        if posted_within is not None:
+            posted = _parse_date(job["posted_at"]) if job["posted_at"] != NOT_SPECIFIED else None
+            if posted is None:
+                continue  # unknown date: excluded from date-filtered views
+            if (now - posted).days > posted_within:
+                continue
+        out.append(job)
+    return out
+
+
+def _sort_newest(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Newest postings first; undated listings last. Freshness groups keep recent on top."""
+    newest_first = sorted(
+        jobs,
+        key=lambda j: j["posted_at"] if j["posted_at"] != NOT_SPECIFIED else "",
+        reverse=True,
+    )
+    return sorted(newest_first, key=lambda j: _FRESHNESS_RANK.get(j["freshness"], 2))
+
+
+def _sort_oldest(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    dated = sorted(
+        [j for j in jobs if j["posted_at"] != NOT_SPECIFIED],
+        key=lambda j: j["posted_at"],
+    )
+    undated = [j for j in jobs if j["posted_at"] == NOT_SPECIFIED]
+    return dated + undated
+
+
+def sort_jobs(jobs: List[Dict[str, Any]], sort: str = "newest") -> List[Dict[str, Any]]:
+    if sort == "oldest":
+        return _sort_oldest(jobs)
+    return _sort_newest(jobs)
+
+
+def paginate(items: List[Dict[str, Any]], page: int, page_size: int) -> Tuple[List[Dict[str, Any]], int, int, int]:
+    """Return (page_slice, total, total_pages, page). The page number is clamped into range."""
+    page_size = max(1, min(page_size, MAX_PAGE_SIZE))
+    total = len(items)
+    total_pages = max(1, ceil(total / page_size))
+    page = max(1, min(page, total_pages))
+    start = (page - 1) * page_size
+    return items[start:start + page_size], total, total_pages, page
+
+
+# ---------------------------------------------------------------------------
 # Search orchestration, duplicates, sorting and cache
 # ---------------------------------------------------------------------------
 
-_cache: Dict[Tuple[str, str, str], Tuple[float, Dict[str, Any]]] = {}
+_raw_cache: Dict[Tuple[str, str], Tuple[float, Dict[str, Any]]] = {}
 
 
 def clear_cache() -> None:
-    _cache.clear()
+    _raw_cache.clear()
 
 
 def _dedupe(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -397,24 +866,17 @@ def _dedupe(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 _FRESHNESS_RANK = {"recent": 0, "older": 1, "unknown": 2, "old": 3}
 
 
-def _sort(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Newest postings first; undated listings last. Freshness groups keep recent ones on top."""
-    newest_first = sorted(
-        jobs,
-        key=lambda j: j["posted_at"] if j["posted_at"] != NOT_SPECIFIED else "",
-        reverse=True,
-    )
-    return sorted(newest_first, key=lambda j: _FRESHNESS_RANK.get(j["freshness"], 2))
+def _scrapers_skipped_for(location: str) -> bool:
+    """Pakistan boards are skipped for locations already served by an international API."""
+    lowered = location.strip().lower()
+    return lowered in INTERNATIONAL_LOCATIONS or lowered in ADZUNA_COUNTRY_BY_LOCATION
 
 
-async def search_jobs(keywords: str, location: str, limit: int = 25) -> Dict[str, Any]:
-    keywords = clean_text(keywords, 100)
-    location = clean_text(location, 100) or "Pakistan"
-    limit = max(1, min(limit, MAX_RESULTS))
-
-    cache_key = (keywords.lower(), location.lower(), str(limit))
+async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
+    """Fetch and merge every enabled source. Result is cached; filters are applied later."""
+    cache_key = (keywords.lower(), location.lower())
     ttl = _cache_ttl_seconds()
-    cached = _cache.get(cache_key)
+    cached = _raw_cache.get(cache_key)
     if cached and time.monotonic() - cached[0] < ttl:
         return cached[1]
 
@@ -425,7 +887,7 @@ async def search_jobs(keywords: str, location: str, limit: int = 25) -> Dict[str
     names = []
 
     async with httpx.AsyncClient(timeout=HTTP_TIMEOUT_SECONDS, follow_redirects=False,
-                                 headers={"User-Agent": "UOT-Career-AI/1.0 (job listing aggregator)"}) as client:
+                                 headers={"User-Agent": "UoT-Career-AI/1.0 (job listing aggregator)"}) as client:
         if _env_flag("JOB_SOURCE_REMOTIVE_ENABLED", True) and location.lower() in {"remote", "worldwide", "international"}:
             tasks.append(fetch_remotive(client, keywords, now))
             names.append("Remotive")
@@ -438,6 +900,11 @@ async def search_jobs(keywords: str, location: str, limit: int = 25) -> Dict[str
         if os.getenv("JOOBLE_API_KEY"):
             tasks.append(fetch_jooble(client, keywords, location, now))
             names.append("Jooble")
+        if not _scrapers_skipped_for(location):
+            for spec in SCRAPE_SOURCES:
+                if _env_flag(spec["enabled_env"], True):
+                    tasks.append(fetch_scraped_board(client, spec, keywords, now))
+                    names.append(spec["name"])
 
         results = await asyncio.gather(*tasks, return_exceptions=True) if tasks else []
 
@@ -456,15 +923,53 @@ async def search_jobs(keywords: str, location: str, limit: int = 25) -> Dict[str
         warnings.append("No job API is configured yet, so only search links are available. "
                         "See the setup notes for how to add free API keys.")
 
-    jobs = _sort(_dedupe(jobs))[:limit]
     payload = {
-        "query": {"keywords": keywords, "location": location},
-        "jobs": jobs,
+        "jobs": sort_jobs(_dedupe(jobs))[:MAX_RESULTS],
         "sources_used": sources_used,
         "warnings": warnings,
         "links": build_link_platforms(keywords, location),
         "fetched_at": now.isoformat(timespec="seconds"),
         "cache_ttl_seconds": ttl,
     }
-    _cache[cache_key] = (time.monotonic(), payload)
+    _raw_cache[cache_key] = (time.monotonic(), payload)
     return payload
+
+
+async def search_jobs(
+    keywords: str,
+    location: str,
+    limit: int = MAX_RESULTS,
+    *,
+    filters: Optional[Dict[str, Any]] = None,
+    sort: str = "newest",
+    page: int = 1,
+    page_size: int = 25,
+) -> Dict[str, Any]:
+    keywords = clean_text(keywords, 100)
+    location = clean_text(location, 100) or "Pakistan"
+    sort = sort if sort in SORT_OPTIONS else "newest"
+    page_size = max(1, min(int(page_size), MAX_PAGE_SIZE))
+    page = max(1, int(page))
+    norm_filters = normalize_filters(filters)
+
+    raw = await _fetch_raw(keywords, location)
+    pool = raw["jobs"][: max(1, int(limit))]
+
+    matched = sort_jobs(apply_filters(pool, norm_filters), sort)
+    page_items, total, total_pages, page = paginate(matched, page, page_size)
+
+    return {
+        "query": {"keywords": keywords, "location": location},
+        "jobs": page_items,
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": total_pages,
+        "sort": sort,
+        "filters": norm_filters,
+        "sources_used": raw["sources_used"],
+        "warnings": raw["warnings"],
+        "links": raw["links"],
+        "fetched_at": raw["fetched_at"],
+        "cache_ttl_seconds": raw["cache_ttl_seconds"],
+    }

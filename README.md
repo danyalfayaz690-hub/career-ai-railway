@@ -122,9 +122,30 @@ Brand tokens (green `#009038`, gold `#F0B018`, steel `#A8A8A8`, charcoal `#28282
 
 **Voice input.** The microphone button beside the chat box turns speech into text in the message box, so students can review and edit it before sending. Choose English or Urdu from the small menu next to it. Speech recognition is the browser's Web Speech API, available in Chrome and Edge. Firefox has no support, so the button is hidden there and typing still works. The browser's speech service converts the audio (Google in Chrome, Microsoft in Edge). This app does not record or store audio. The browser asks for microphone permission only when the student presses the button.
 
-**Live Jobs.** The Opportunities tab shows a job search. Listings come only from official job APIs: Remotive (no key, remote jobs), Adzuna (free key), and Jooble (key on request). Each listing shows its source and the time it was fetched. Apply links open the original posting. Platforms without an API (Rozee.pk, Mustakbil, BrightSpyre, PaperPk.com, LinkedIn, Indeed, Glassdoor, Bayt) appear only as links to their own search pages. Nothing is scraped, and no listing is invented. Missing details show as "Not specified". Only logged-in students can search. Results are cached in memory (`JOB_CACHE_TTL_SECONDS`), and each student is limited to 30 searches a minute.
+**Live Jobs.** The Opportunities tab shows a job search engine. Listings come from two kinds of source:
 
-Setup: add the optional keys listed under "Live Jobs" in `.env.example`, then restart the backend. The search link formats for Rozee.pk, Mustakbil, BrightSpyre, Bayt, and Glassdoor are not yet checked against the live sites. Check them before launch (see `backend/job_sources.py`, `LINK_PLATFORMS`).
+- **Official job APIs:** Remotive (no key, remote jobs), Adzuna (free key), and Jooble (key on request).
+- **Scraped job boards:** Rozee.pk, Mustakbil and BrightSpyre are read directly from their own search
+  results pages (JSON-LD first, then card markup). No key is needed; each board can be switched off with
+  the `JOB_SOURCE_*_ENABLED` flags in `.env.example`. Records without a working https apply link are
+  dropped rather than guessed.
+
+**Search features.** Filters (employment type, work mode, entry-level, salary range, posted-within),
+sorting (newest/oldest), server-side pagination, and per-student **saved searches** (up to 20, stored in
+the student database). Salary filters only match listings where the source states a salary; date filters
+drop listings with unknown dates — nothing is guessed to fit a filter.
+
+Each listing shows its source and the time it was fetched. Apply links open the original posting.
+Platforms that are not read at all (PaperPk.com, LinkedIn, Indeed, Glassdoor, Bayt — plus the boards
+above as a fallback) also appear as links to their own search pages. No listing is ever invented, and
+missing details show as "Not specified". Only logged-in students can search. Results are cached in
+memory (`JOB_CACHE_TTL_SECONDS`), each student is limited to 30 searches a minute, and saved-search
+writes are limited to 40 a minute.
+
+Setup: add the optional keys listed under "Live Jobs" in `.env.example`, then restart the backend. The
+HTML parsers for the scraped boards are defensive but were written without live access to those sites —
+check them against the real pages before launch (see `backend/job_sources.py`,
+`parse_job_board_html`). The same applies to the link formats in `LINK_PLATFORMS`.
 
 ## Deployment
 

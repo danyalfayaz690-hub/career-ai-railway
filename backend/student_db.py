@@ -103,6 +103,22 @@ MIGRATIONS: list[tuple[int, str]] = [
         );
         """,
     ),
+    (
+        3,
+        """
+        CREATE TABLE IF NOT EXISTS saved_searches (
+            saved_search_id INTEGER PRIMARY KEY AUTOINCREMENT,
+            student_id      INTEGER NOT NULL REFERENCES students (student_id) ON DELETE CASCADE,
+            name            TEXT NOT NULL,
+            keywords        TEXT NOT NULL DEFAULT '',
+            location        TEXT NOT NULL DEFAULT 'Pakistan',
+            filters         TEXT NOT NULL DEFAULT '{}',
+            created_at      TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_saved_searches_student
+            ON saved_searches (student_id, saved_search_id);
+        """,
+    ),
 ]
 
 _REG_NUMBER_CLEAN = re.compile(r"\s+")
