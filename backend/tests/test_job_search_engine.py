@@ -213,6 +213,7 @@ def test_search_jobs_applies_filters_sort_and_pagination(monkeypatch):
     # filters run against the cached raw pool, not the network
     filtered = asyncio.run(search_jobs("engineer", "Lahore", filters={"posted_within": 3}))
     assert filtered["total"] == 4  # postings from days 0, 1, 2 and 3
+    assert filtered["total_unfiltered"] == 30  # how many the sources returned overall
 
 
 # ---------- scraped boards: parsing fixture HTML ----------
@@ -481,6 +482,28 @@ def test_brightspyre_falls_back_to_the_second_url_when_first_fails(monkeypatch):
     assert "BrightSpyre" in result["sources_used"]
     assert any(j["source_name"] == "BrightSpyre" for j in result["jobs"])
     assert calls == ["new.brightspyre.com", "www.brightspyre.com"]  # primary then fallback
+
+
+def test_total_failure_is_not_cached_so_the_next_search_retries(monkeypatch):
+    monkeypatch.setenv("JOOBLE_API_KEY", "k")
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        return httpx.Response(500)
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    first = asyncio.run(search_jobs("python", "Lahore"))
+    second = asyncio.run(search_jobs("python", "Lahore"))
+    assert calls["n"] == 2  # an all-sources-failed run is not pinned for the TTL
+    assert first["sources_used"] == [] and second["sources_used"] == []
 
 
 # ---------- saved searches routes ----------

@@ -1067,7 +1067,14 @@ async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
         "fetched_at": now.isoformat(timespec="seconds"),
         "cache_ttl_seconds": ttl,
     }
-    _raw_cache[cache_key] = (time.monotonic(), payload)
+    if sources_used:
+        _raw_cache[cache_key] = (time.monotonic(), payload)
+    else:
+        # A run where every source failed is transient by nature: do not pin the
+        # failure for the whole TTL, let the next search try again.
+        logger.info(
+            "Job search %r/%r used no sources; result not cached.", keywords, location,
+        )
     return payload
 
 
@@ -1098,6 +1105,7 @@ async def search_jobs(
         "query": {"keywords": keywords, "location": location},
         "jobs": page_items,
         "total": total,
+        "total_unfiltered": len(pool),
         "page": page,
         "page_size": page_size,
         "total_pages": total_pages,
