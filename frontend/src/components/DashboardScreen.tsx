@@ -17,6 +17,18 @@ interface DashboardScreenProps {
   onOpenConversation?: (conversationId: number) => void;
 }
 
+/** Human relative time for the recent list: "just now", "3h ago", "Dec 12". */
+function relTime(iso: string): string | null {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return null;
+  const seconds = (Date.now() - then) / 1000;
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+  if (seconds < 86_400) return `${Math.floor(seconds / 3600)}h ago`;
+  if (seconds < 604_800) return `${Math.floor(seconds / 86_400)}d ago`;
+  return new Date(then).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   onAsk,
   onOpenCareer,
@@ -58,19 +70,29 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         {recent.length > 0 && (
           <section aria-labelledby="recent-heading" className="lg:col-span-2">
             <h2 id="recent-heading" className="font-display text-lg font-semibold text-ink">Recent conversations</h2>
-            <ul className="mt-3 flex flex-col gap-2">
-              {recent.slice(0, 6).map((c) => (
-                <li key={c.conversation_id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenConversation?.(c.conversation_id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-card border border-line bg-surface px-4 py-3 text-left text-[15px] text-ink transition-colors hover:bg-surface-hover"
-                  >
-                    <span className="truncate">{c.title}</span>
-                    <Icon name="arrow" className="h-4 w-4 shrink-0 text-muted" />
-                  </button>
-                </li>
-              ))}
+            {/* one hairline panel instead of a stack of bordered cards */}
+            <ul className="mt-3 overflow-hidden rounded-card border border-line bg-surface">
+              {recent.slice(0, 6).map((c, index) => {
+                const when = relTime(c.updated_at);
+                return (
+                  <li key={c.conversation_id} className={index > 0 ? "border-t border-line" : ""}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenConversation?.(c.conversation_id)}
+                      className="group flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-ink transition-colors hover:bg-surface-hover"
+                    >
+                      <span className="min-w-0 flex-1 truncate">{c.title}</span>
+                      {when && (
+                        <span className="shrink-0 text-xs tabular-nums text-faint">{when}</span>
+                      )}
+                      <Icon
+                        name="arrow"
+                        className="h-4 w-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </section>
         )}
@@ -137,29 +159,34 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             </h2>
             <span className="text-xs font-medium text-faint">{OFFICIAL_SOURCES.length} documents</span>
           </div>
-          <ul className="flex flex-col gap-2.5">
-            {OFFICIAL_SOURCES.map((s) => (
-              <li key={s.id}>
+          {/* same hairline-panel treatment as the recent list — one border, quiet rows */}
+          <ul className="overflow-hidden rounded-card border border-line bg-surface">
+            {OFFICIAL_SOURCES.map((s, index) => (
+              <li key={s.id} className={index > 0 ? "border-t border-line" : ""}>
                 <button
                   type="button"
                   onClick={() => onAsk(s.prompt)}
-                  className="flex w-full items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left shadow-soft transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-lift"
+                  className="group flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-surface-hover"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
-                    <Icon name={s.icon} className="h-5 w-5" />
-                  </span>
+                  <Icon name={s.icon} className="h-[18px] w-[18px] shrink-0 text-accent-text" />
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold text-ink">{s.title}</span>
                     <span className="mt-0.5 block text-xs leading-snug text-muted">{s.summary}</span>
                   </span>
-                  <Icon name="arrow" className="h-4 w-4 shrink-0 text-faint" />
+                  <Icon
+                    name="arrow"
+                    className="h-4 w-4 shrink-0 text-faint transition-transform group-hover:translate-x-0.5"
+                  />
                 </button>
               </li>
             ))}
           </ul>
         </section>
 
-        <section aria-labelledby="confirm-heading" className="rounded-card border border-line bg-sidebar p-4">
+        <section
+          aria-labelledby="confirm-heading"
+          className="rounded-card border border-line border-l-[3px] border-l-gold-500 bg-sidebar p-4"
+        >
           <h2 id="confirm-heading" className="text-sm font-semibold text-ink">
             Confirm dates before you apply
           </h2>
