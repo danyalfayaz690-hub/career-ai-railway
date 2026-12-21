@@ -807,7 +807,7 @@ async def fetch_scraped_board(
 
 EMPLOYMENT_TYPES = ("Full-time", "Part-time", "Internship", "Freelance / Contract")
 WORK_MODES = ("Remote", "Hybrid", "On-site")
-SORT_OPTIONS = ("newest", "oldest")
+SORT_OPTIONS = ("relevance", "newest", "oldest")
 
 _FILTER_KEYS = {"employment_type", "work_mode", "entry_level", "min_salary", "max_salary", "posted_within"}
 
@@ -962,7 +962,31 @@ def _sort_oldest(jobs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     return dated + undated
 
 
+def score_job(job: Dict[str, Any], tokens: List[str]) -> Tuple[float, bool]:
+    """Relevance for a keyword query: (score, strong_match).
+
+    A strong match needs a query term in the TITLE — description-only lookalikes
+    (a sales job whose blurb mentions "engineer") are dropped instead of
+    flooding the results. The description still adds weight so, among strong
+    matches, the better-titled ones rank higher.
+    """
+    score = 0.0
+    strong = False
+    title = str(job.get("title", "")).lower()
+    desc = str(job.get("description", "")).lower()
+    for token in tokens:
+        if token in title:
+            score += 2.5
+            strong = True
+        if token in desc:
+            score += 0.1
+    return score, strong
+
+
 def sort_jobs(jobs: List[Dict[str, Any]], sort: str = "newest") -> List[Dict[str, Any]]:
+    if sort == "relevance":
+        # stable sort: highest score first, newest first within equal scores
+        return sorted(_sort_newest(jobs), key=lambda j: -float(j.get("score", 0.0)))
     if sort == "oldest":
         return _sort_oldest(jobs)
     return _sort_newest(jobs)
@@ -1093,19 +1117,31 @@ async def search_jobs(
     limit: int = MAX_RESULTS,
     *,
     filters: Optional[Dict[str, Any]] = None,
-    sort: str = "newest",
+    sort: str = "relevance",
     page: int = 1,
     page_size: int = 25,
 ) -> Dict[str, Any]:
     keywords = clean_text(keywords, 100)
     location = clean_text(location, 100) or "Pakistan"
-    sort = sort if sort in SORT_OPTIONS else "newest"
+    sort = sort if sort in SORT_OPTIONS else "relevance"
     page_size = max(1, min(int(page_size), MAX_PAGE_SIZE))
     page = max(1, int(page))
     norm_filters = normalize_filters(filters)
 
     raw = await _fetch_raw(keywords, location)
     pool = raw["jobs"][: max(1, int(limit))]
+
+    # Relevance gate: with keywords, only titles containing a query term stay in
+    # the pool (description-only lookalikes are dropped), each survivor carrying
+    # a score for the relevance sort.
+    if keywords:
+        tokens = [t for t in keywords.lower().split() if len(t) >= 2]
+        gated: List[Dict[str, Any]] = []
+        for job in pool:
+            score, strong = score_job(job, tokens)
+            if strong:
+                gated.append(job | {"score": score})
+        pool = gated
 
     matched = sort_jobs(apply_filters(pool, norm_filters), sort)
     page_items, total, total_pages, page = paginate(matched, page, page_size)

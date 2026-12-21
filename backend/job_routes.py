@@ -96,7 +96,7 @@ async def get_search(
     min_salary: Optional[float] = Query(None, ge=0),
     max_salary: Optional[float] = Query(None, ge=0),
     posted_within: Optional[int] = Query(None, ge=1, le=365),
-    sort: str = Query("newest", max_length=10),
+    sort: str = Query("relevance", max_length=10),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=50),
     current: Dict[str, Any] = Depends(get_current_student),
@@ -109,7 +109,7 @@ async def get_search(
     if keywords and len(keywords) < 2:
         raise HTTPException(status_code=422, detail="Enter at least 2 characters to search.")
     if sort not in SORT_OPTIONS:
-        raise HTTPException(status_code=422, detail="Sort must be 'newest' or 'oldest'.")
+        raise HTTPException(status_code=422, detail="Sort must be 'relevance', 'newest' or 'oldest'.")
 
     raw_filters: Dict[str, Any] = {}
     if employment_type:
