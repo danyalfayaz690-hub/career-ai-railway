@@ -129,7 +129,7 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
               <span className="h-1.5 w-1.5 rounded-full bg-gold-500" aria-hidden="true" />
               For verified students · your conversations are private to your account
             </p>
-            <h1 className="mt-4 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">
+            <h1 className="marker mt-4 font-display text-[1.75rem] font-semibold leading-tight tracking-tight text-ink sm:text-[2rem]">
               How can I help with your career today?
             </h1>
             <p className="mt-3 max-w-xl text-base leading-relaxed text-muted">
@@ -153,11 +153,12 @@ export const ChatInterface: React.FC<ChatInterfaceProps> = ({
                   onClick={() => startWith(s.text)}
                   className="group flex items-center gap-3 rounded-card border border-line bg-surface p-3.5 text-left text-sm leading-relaxed text-ink shadow-soft transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-lift"
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
-                    <Icon name={s.icon} className="h-[18px] w-[18px]" />
-                  </span>
+                  <Icon name={s.icon} className="h-[18px] w-[18px] shrink-0 text-accent-text" />
                   <span className="min-w-0 flex-1">{s.text}</span>
-                  <span className="shrink-0 text-faint transition-colors group-hover:text-accent-text" aria-hidden="true">
+                  <span
+                    className="shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:text-accent-text"
+                    aria-hidden="true"
+                  >
                     <Icon name="arrow" className="h-4 w-4" />
                   </span>
                 </button>

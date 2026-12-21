@@ -27,16 +27,17 @@ export const OpportunitiesScreen: React.FC<OpportunitiesScreenProps> = ({ onAsk 
             <button
               type="button"
               onClick={() => onAsk(area.prompt)}
-              className="flex w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-soft transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-lift"
+              className="group flex w-full items-start gap-3 rounded-card border border-line bg-surface p-4 text-left shadow-soft transition-[border-color,box-shadow] hover:border-line-strong hover:shadow-lift"
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent-text">
-                <Icon name={area.icon} className="h-5 w-5" />
-              </span>
+              <Icon name={area.icon} className="mt-0.5 h-[18px] w-[18px] shrink-0 text-accent-text" />
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-ink">{area.title}</span>
                 <span className="mt-1 block text-xs leading-relaxed text-muted">{area.summary}</span>
               </span>
-              <span className="mt-1 shrink-0 text-accent-text" aria-hidden="true">
+              <span
+                className="mt-1 shrink-0 text-faint transition-all group-hover:translate-x-0.5 group-hover:text-accent-text"
+                aria-hidden="true"
+              >
                 <Icon name="arrow" className="h-4 w-4" />
               </span>
             </button>

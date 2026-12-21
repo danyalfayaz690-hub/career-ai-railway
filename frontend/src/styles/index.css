@@ -42,8 +42,8 @@
   --color-steel-900: #1b1e1d;
   --color-steel-950: #121413;
 
-  /* Bitter: a slab serif that echoes the slab "UOT" lettering on the crest,
-     used sparingly for the welcome line and the wordmark.
+  /* Domine: a sturdy slab-flavoured serif that echoes the slab "UOT"
+     lettering on the crest, used for headings and the wordmark.
      Source Sans 3: a calm, highly legible text face for everything else. */
   --font-sans: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-display: "Domine", Georgia, "Times New Roman", serif;
@@ -143,6 +143,13 @@
   }
   button:disabled {
     cursor: not-allowed;
+  }
+
+  /* headings wrap as a balanced unit — no orphan words on wide screens */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   :focus-visible {

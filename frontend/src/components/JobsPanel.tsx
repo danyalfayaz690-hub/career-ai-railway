@@ -800,7 +800,7 @@ export const JobsPanel: React.FC = () => {
               )}
 
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-sm text-muted" aria-live="polite">
+                <p className="text-sm tabular-nums text-muted" aria-live="polite">
                   <span className="font-semibold text-ink">{data.total}</span> {data.total === 1 ? "job" : "jobs"}
                   {data.query.keywords && (
                     <>

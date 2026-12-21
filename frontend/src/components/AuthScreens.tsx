@@ -107,7 +107,7 @@ export function WelcomeScreen({ onNavigate }: { onNavigate: (view: AuthView) => 
     <div className="flex min-h-dvh items-center justify-center bg-app px-4 py-10">
       <div className="w-full max-w-md text-center">
         <Logo />
-        <h1 className="mt-10 font-display text-3xl font-semibold leading-tight text-ink">
+        <h1 className="marker mt-10 font-display text-3xl font-semibold leading-tight text-ink">
           Plan your career with the University of Technology Nowshera
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted">
