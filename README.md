@@ -125,10 +125,11 @@ Brand tokens (green `#009038`, gold `#F0B018`, steel `#A8A8A8`, charcoal `#28282
 **Live Jobs.** The Opportunities tab shows a job search engine. Listings come from two kinds of source:
 
 - **Official job APIs:** Remotive (no key, remote jobs), Adzuna (free key), and Jooble (key on request).
-- **Scraped job boards:** Rozee.pk, Mustakbil and BrightSpyre are read directly from their own search
-  results pages (JSON-LD first, then card markup). No key is needed; each board can be switched off with
-  the `JOB_SOURCE_*_ENABLED` flags in `.env.example`. Records without a working https apply link are
-  dropped rather than guessed.
+- **Scraped job boards:** Rozee.pk and BrightSpyre are read from their own search results pages
+  (JSON-LD first, then card markup, with a fallback URL when the site moves); Mustakbil is read from
+  its public RSS feed and keyword-matched on our side (its listing pages challenge datacenter IPs).
+  No key is needed; each board can be switched off with the `JOB_SOURCE_*_ENABLED` flags in
+  `.env.example`. Records without a working https apply link are dropped rather than guessed.
 
 **Search features.** Filters (employment type, work mode, entry-level, salary range, posted-within),
 sorting (newest/oldest), server-side pagination, and per-student **saved searches** (up to 20, stored in
