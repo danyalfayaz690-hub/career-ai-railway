@@ -126,7 +126,10 @@
   body {
     margin: 0;
     padding: 0;
-    background: var(--app-bg);
+    /* soft brand-green wash behind everything — depth without a new color */
+    background:
+      radial-gradient(1200px 520px at 78% -10%, rgba(0, 160, 64, 0.07), transparent 62%),
+      var(--app-bg);
     color: var(--text);
     font-family: var(--font-sans);
     font-size: 16px;
@@ -254,4 +257,56 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Human-touch polish: entrances, card cascades, editorial underline.  */
+/* ------------------------------------------------------------------ */
+
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Screen containers glide in when a tab mounts. Ends at transform: none,
+   so sticky/fixed children are unaffected after the animation. */
+.screen-in {
+  animation: screen-in 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+/* Gentle cascade for card lists (job results, topic cards). */
+.stagger > * {
+  animation: screen-in 0.42s ease both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.04s; }
+.stagger > *:nth-child(2) { animation-delay: 0.08s; }
+.stagger > *:nth-child(3) { animation-delay: 0.12s; }
+.stagger > *:nth-child(4) { animation-delay: 0.16s; }
+.stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.stagger > *:nth-child(6) { animation-delay: 0.24s; }
+.stagger > *:nth-child(7) { animation-delay: 0.28s; }
+.stagger > *:nth-child(8) { animation-delay: 0.32s; }
+.stagger > *:nth-child(n + 9) { animation-delay: 0.36s; }
+
+/* Signature marker underline on primary headings — a human, editorial accent
+   in the existing gold accent color. */
+.marker {
+  position: relative;
+  display: inline-block;
+}
+.marker::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -7px;
+  width: 72%;
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-gold-400), transparent);
 }

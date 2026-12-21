@@ -26,6 +26,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 }) => {
   const [question, setQuestion] = useState("");
   const canAsk = question.trim().length >= MIN_MESSAGE_CHARS;
+  const todayLabel = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -35,12 +40,18 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   }
 
   return (
-    <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto">
+    <div className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 pb-6 pt-5 lg:grid lg:max-w-7xl lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:gap-y-6 lg:px-10 lg:pt-10">
         {studentName && (
           <section aria-label="Welcome" className="lg:col-span-2">
-            <p className="font-display text-xl font-semibold text-ink">Welcome back, {studentName.split(" ")[0]}</p>
-            <p className="mt-1 text-sm text-muted">Your conversations and profile are private to your account.</p>
+            <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-faint">
+              <span className="h-0.5 w-5 rounded-full bg-gold-500" aria-hidden="true" />
+              Student dashboard · {todayLabel}
+            </p>
+            <p className="marker mt-2.5 font-display text-2xl font-semibold tracking-tight text-ink">
+              Welcome back, {studentName.split(" ")[0]}
+            </p>
+            <p className="mt-3 text-sm text-muted">Your conversations and profile are private to your account.</p>
           </section>
         )}
 
