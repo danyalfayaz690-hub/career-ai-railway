@@ -5,7 +5,7 @@
 - **Verified Students Only:** Access is limited to students on the University of Technology Nowshera student list. Students register, sign in, and then use the AI Career Counselling Agent.
 - **Private Accounts:** Each student has a private profile, profile picture, and conversation history. Students can see only their own data.
 - **Privacy:** Conversations are saved to the student's account in the local database. Each message is also forwarded to the third-party AI provider you configure (Groq, Gemini, OpenAI…) to generate a reply, and that provider's own data policy applies. The UI tells students this.
-- **Verified Reference Support:** Drop approved guides or university PDFs into `documents/` and relevant excerpts are supplied to the AI automatically (parsed once and cached; re-read when a file changes).
+- **Verified Reference Support:** Drop approved guides or university PDFs into `documents/` and relevant excerpts are supplied to the AI automatically (parsed once and cached; re-read when a file changes) Deployed via Railway.
 
 ---
 
