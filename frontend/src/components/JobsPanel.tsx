@@ -249,7 +249,18 @@ export const JobsPanel: React.FC = () => {
   }
 
   function applyPanelFilters() {
-    if (request) setRequest({ ...request, filters, page: 1 });
+    // Before the first search, applying filters starts one; afterwards it refines the running search.
+    setRequest(
+      request
+        ? { ...request, filters, page: 1 }
+        : {
+            keywords: keywords.trim(),
+            location: location.trim() || "Pakistan",
+            filters,
+            sort,
+            page: 1,
+          },
+    );
   }
 
   function clearFilters() {
@@ -619,7 +630,7 @@ export const JobsPanel: React.FC = () => {
               <button
                 type="button"
                 onClick={applyPanelFilters}
-                disabled={!request || loading}
+                disabled={loading}
                 className="inline-flex h-10 items-center justify-center rounded-full bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover disabled:opacity-60"
               >
                 Apply filters
