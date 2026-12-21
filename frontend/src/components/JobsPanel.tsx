@@ -160,6 +160,7 @@ function formatFetched(iso: string): string {
 const JobCard: React.FC<{ job: JobListing }> = ({ job }) => {
   const posted = relativePosted(job.posted_at);
   const hasCompany = job.company !== NOT_SPECIFIED;
+  const hasLocation = job.location !== NOT_SPECIFIED;
   const hasSalary = job.salary !== NOT_SPECIFIED;
   const hasDescription = job.description !== NOT_SPECIFIED;
 
@@ -173,11 +174,14 @@ const JobCard: React.FC<{ job: JobListing }> = ({ job }) => {
           {hasCompany ? companyInitials(job.company) : <Icon name="briefcase" className="h-5 w-5" />}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-ink">{hasCompany ? job.company : "Company not specified"}</p>
-          <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
-            <Icon name="pin" className="h-3.5 w-3.5 shrink-0" />
-            <span className="truncate">{job.location}</span>
-          </p>
+          {/* unknown fields stay hidden — the footer already names the source */}
+          {hasCompany && <p className="truncate text-sm font-semibold text-ink">{job.company}</p>}
+          {hasLocation && (
+            <p className="mt-0.5 flex items-center gap-1 truncate text-xs text-muted">
+              <Icon name="pin" className="h-3.5 w-3.5 shrink-0" />
+              <span className="truncate">{job.location}</span>
+            </p>
+          )}
         </div>
         <div className="shrink-0 text-right">
           {job.freshness === "recent" && (

@@ -725,7 +725,11 @@ def parse_rss_jobs(
         title = _rss_child_text(item, "title")
         link = _rss_child_text(item, "link")
         description = _rss_child_text(item, "description")
-        published = _rss_child_text(item, "pubDate")
+        published = _rss_child_text(item, "pubDate") or _rss_child_text(item, "date")
+        company = _rss_child_text(item, "company")
+        city = _rss_child_text(item, "city")
+        country = _rss_child_text(item, "country")
+        location = ", ".join(part for part in (city, country) if part) or None
         haystack = f"{title} {description}".lower()
         if terms and not any(term in haystack for term in terms):
             continue
@@ -736,13 +740,17 @@ def parse_rss_jobs(
             try:
                 posted_at = parsedate_to_datetime(published).isoformat()
             except (TypeError, ValueError):
-                posted_at = None
+                try:
+                    posted_at = datetime.fromisoformat(published).isoformat()  # e.g. 2026-12-09
+                except (TypeError, ValueError):
+                    posted_at = None
         job = normalize_job(
             source=source,
             native_id=None,
             title=title,
-            company=None,
-            location=None,
+            company=company or None,
+            location=location,
+            country=country or None,
             description=description,
             apply_url=link,
             posted_at=posted_at,
