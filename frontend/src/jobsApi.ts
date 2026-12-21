@@ -47,6 +47,8 @@ export interface JobSearchResponse {
   query: { keywords: string; location: string };
   jobs: JobListing[];
   total: number;
+  /** How many listings the sources returned before filters were applied. */
+  total_unfiltered: number;
   page: number;
   page_size: number;
   total_pages: number;

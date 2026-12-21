@@ -715,9 +715,13 @@ export const JobsPanel: React.FC = () => {
 
           {data.jobs.length === 0 ? (
             <div className="rounded-card border border-dashed border-line-strong bg-surface p-5 text-sm text-muted">
-              {countFilters(data.filters) > 0
-                ? "No listings match the current filters. Try clearing them or using different keywords."
-                : "No listings for this search. Try other keywords, or use the search links below."}
+              {countFilters(data.filters) > 0 && data.total_unfiltered > 0
+                ? `No listings match the current filters — but ${data.total_unfiltered} ${
+                    data.total_unfiltered === 1 ? "listing was" : "listings were"
+                  } found before filtering. Press Clear to see them, or use different keywords.`
+                : countFilters(data.filters) > 0
+                  ? "No listings match the current filters. Try clearing them or using different keywords."
+                  : "No listings for this search. Try other keywords, or use the search links below."}
             </div>
           ) : (
             <>
