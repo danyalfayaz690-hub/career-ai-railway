@@ -484,6 +484,56 @@ def test_brightspyre_falls_back_to_the_second_url_when_first_fails(monkeypatch):
     assert calls == ["new.brightspyre.com", "www.brightspyre.com"]  # primary then fallback
 
 
+def test_rate_limited_source_is_retried_after_a_short_pause(monkeypatch):
+    monkeypatch.setenv("JOB_SOURCE_ROZEE_ENABLED", "true")
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        # first answer is a rate limit, the retry succeeds
+        return httpx.Response(429) if calls["n"] == 1 else httpx.Response(200, text=ROZEE_FIXTURE)
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    result = asyncio.run(search_jobs("python", "Pakistan"))
+    assert calls["n"] == 2
+    assert "Rozee.pk" in result["sources_used"]
+    assert result["warnings"] == []
+
+
+def test_partial_failures_use_a_short_cache_ttl(monkeypatch):
+    monkeypatch.setenv("JOB_SOURCE_ROZEE_ENABLED", "true")
+    monkeypatch.setenv("JOB_SOURCE_MUSTAKBIL_ENABLED", "true")
+
+    def handler(request):
+        if "rozee" in request.url.host:
+            return httpx.Response(500)  # this one keeps failing...
+        return httpx.Response(200, text=RSS_FIXTURE)  # ...while Mustakbil answers
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    result = asyncio.run(search_jobs("python", "Pakistan"))
+    assert any("Rozee.pk is unavailable" in w for w in result["warnings"])
+    assert "Mustakbil" in result["sources_used"]
+    # a mixed result is cached for 5 minutes, not the full TTL, so a recovered
+    # board shows up on the next search instead of an hour later
+    assert result["cache_ttl_seconds"] == job_sources.PARTIAL_FAILURE_CACHE_SECONDS == 300
+    cached = job_sources._raw_cache[("python", "pakistan")]
+    assert cached[1]["cache_ttl_seconds"] == 300
+
+
 def test_total_failure_is_not_cached_so_the_next_search_retries(monkeypatch):
     monkeypatch.setenv("JOOBLE_API_KEY", "k")
     calls = {"n": 0}

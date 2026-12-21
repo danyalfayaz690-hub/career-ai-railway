@@ -45,6 +45,11 @@ HTTP_TIMEOUT_SECONDS = 8.0
 # follow a few redirect hops, and retry once when the server is flaky.
 SCRAPE_TIMEOUT_SECONDS = 15.0
 SCRAPE_MAX_REDIRECTS = 3
+# Pause before retrying a rate-limited (429) or server-error response.
+RETRY_DELAY_SECONDS = 2.0
+# When some sources fail but others answer, keep the mixed result only briefly so a
+# recovered board is picked up on the next search instead of after the full TTL.
+PARTIAL_FAILURE_CACHE_SECONDS = 300
 RECENT_DAYS = 14
 OLDER_THAN_DAYS = 60
 
@@ -679,11 +684,12 @@ async def _scrape_get(client: httpx.AsyncClient, url: str) -> httpx.Response:
                 current = urljoin(current, location_url)
                 resp = await client.get(current, headers=SCRAPE_HEADERS, timeout=SCRAPE_TIMEOUT_SECONDS)
                 hops += 1
-            if resp.status_code >= 500 and attempt == 0:
+            if (resp.status_code == 429 or resp.status_code >= 500) and attempt == 0:
                 last_error = httpx.HTTPStatusError(
                     f"status {resp.status_code}", request=resp.request, response=resp,
                 )
-                continue  # one retry on server errors
+                await asyncio.sleep(RETRY_DELAY_SECONDS)  # let a rate limit window pass
+                continue  # one retry on rate limits and server errors
             resp.raise_for_status()
             return resp
         except (httpx.TimeoutException, httpx.TransportError) as exc:
@@ -1041,6 +1047,7 @@ async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
         results = await asyncio.gather(*tasks, return_exceptions=True) if tasks else []
 
     jobs: List[Dict[str, Any]] = []
+    failures: List[str] = []
     for name, result in zip(names, results):
         if isinstance(result, Exception):
             detail = str(result).strip().replace("\n", " ")[:180]
@@ -1048,6 +1055,7 @@ async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
                 "%s job search failed: %s%s",
                 name, type(result).__name__, f": {detail}" if detail else "",
             )
+            failures.append(name)
             warnings.append(f"{name} is unavailable right now. Try again later.")
             continue
         if result is None:
@@ -1059,13 +1067,14 @@ async def _fetch_raw(keywords: str, location: str) -> Dict[str, Any]:
         warnings.append("No job API is configured yet, so only search links are available. "
                         "See the setup notes for how to add free API keys.")
 
+    cache_ttl = min(ttl, PARTIAL_FAILURE_CACHE_SECONDS) if failures else ttl
     payload = {
         "jobs": sort_jobs(_dedupe(jobs))[:MAX_RESULTS],
         "sources_used": sources_used,
         "warnings": warnings,
         "links": build_link_platforms(keywords, location),
         "fetched_at": now.isoformat(timespec="seconds"),
-        "cache_ttl_seconds": ttl,
+        "cache_ttl_seconds": cache_ttl,
     }
     if sources_used:
         _raw_cache[cache_key] = (time.monotonic(), payload)
