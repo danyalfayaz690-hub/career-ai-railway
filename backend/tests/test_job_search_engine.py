@@ -471,7 +471,10 @@ RSS_FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
   <title>Marketing Officer</title>
   <link>https://www.mustakbil.com/jobs/job/222</link>
   <description>Sell things well.</description>
-  <pubDate>Tue, 09 Dec 2026 08:00:00 +0000</pubDate>
+  <date>2026-12-09</date>
+  <company>Trigon Trading</company>
+  <city>Karachi</city>
+  <country>Pakistan</country>
 </item>
 </channel></rss>
 """
@@ -493,6 +496,11 @@ def test_rss_parser_filters_keywords_and_normalises_items():
     all_jobs = parse_rss_jobs(RSS_FIXTURE, source="mustakbil", source_name="Mustakbil",
                               keywords="", now=NOW)
     assert len(all_jobs) == 2
+    # company/city/country are read from the feed when the item carries them
+    assert all_jobs[1]["company"] == "Trigon Trading"
+    assert all_jobs[1]["location"] == "Karachi, Pakistan"
+    assert all_jobs[1]["country"] == "Pakistan"
+    assert all_jobs[1]["posted_at"] == "2026-12-09"  # <date> fallback, ISO form
     # a term matching nothing -> empty, not unfiltered
     assert parse_rss_jobs(RSS_FIXTURE, source="mustakbil", source_name="Mustakbil",
                           keywords="zzzz", now=NOW) == []
