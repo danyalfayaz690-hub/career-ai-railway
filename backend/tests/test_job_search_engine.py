@@ -17,6 +17,7 @@ from job_sources import (
     normalize_filters,
     paginate,
     parse_job_board_html,
+    parse_rss_jobs,
     parse_salary_range,
     search_jobs,
     sort_jobs,
@@ -379,6 +380,107 @@ def test_pakistan_boards_are_skipped_for_international_locations(monkeypatch):
     result = asyncio.run(search_jobs("python", "United States"))
     assert calls["n"] == 0  # Adzuna's country list covers it; no scraper request
     assert "Rozee.pk" not in result["sources_used"]
+
+
+# ---------- Mustakbil RSS feed ----------
+
+RSS_FIXTURE = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<title>Mustakbil Jobs</title>
+<item>
+  <title>Python Developer</title>
+  <link>http://www.mustakbil.com/jobs/job/111</link>
+  <description>&lt;p&gt;Build Python services in Lahore.&lt;/p&gt;</description>
+  <pubDate>Wed, 10 Dec 2026 08:00:00 +0000</pubDate>
+</item>
+<item>
+  <title>Marketing Officer</title>
+  <link>https://www.mustakbil.com/jobs/job/222</link>
+  <description>Sell things well.</description>
+  <pubDate>Tue, 09 Dec 2026 08:00:00 +0000</pubDate>
+</item>
+</channel></rss>
+"""
+
+
+def test_rss_parser_filters_keywords_and_normalises_items():
+    jobs = parse_rss_jobs(RSS_FIXTURE, source="mustakbil", source_name="Mustakbil",
+                          keywords="python", now=NOW)
+    assert len(jobs) == 1
+    job = jobs[0]
+    assert job["title"] == "Python Developer"
+    assert job["apply_url"] == "https://www.mustakbil.com/jobs/job/111"  # http upgraded
+    assert job["description"] == "Build Python services in Lahore."  # HTML stripped
+    assert job["posted_at"] == "2026-12-10"
+    assert job["freshness"] == "recent"
+    assert job["company"] == NOT_SPECIFIED  # never invented from a feed that lacks it
+
+    # no keywords -> the whole feed
+    all_jobs = parse_rss_jobs(RSS_FIXTURE, source="mustakbil", source_name="Mustakbil",
+                              keywords="", now=NOW)
+    assert len(all_jobs) == 2
+    # a term matching nothing -> empty, not unfiltered
+    assert parse_rss_jobs(RSS_FIXTURE, source="mustakbil", source_name="Mustakbil",
+                          keywords="zzzz", now=NOW) == []
+    # broken XML -> empty, no crash
+    assert parse_rss_jobs("definitely not xml", source="mustakbil", source_name="Mustakbil",
+                          keywords="", now=NOW) == []
+
+
+def test_search_uses_mustakbil_rss_feed_first(monkeypatch):
+    monkeypatch.setenv("JOB_SOURCE_MUSTAKBIL_ENABLED", "true")
+
+    def handler(request):
+        assert "rss.mustakbil.com" in request.url.host  # RSS route, not the 404-prone search page
+        return httpx.Response(200, text=RSS_FIXTURE)
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    result = asyncio.run(search_jobs("python", "Pakistan"))
+    assert "Mustakbil" in result["sources_used"]
+    assert any(j["source_name"] == "Mustakbil" for j in result["jobs"])
+
+
+# ---------- BrightSpyre URL fallback ----------
+
+BRIGHTSPYRE_FIXTURE = """<html><body>
+<div class="job-card">
+  <h3><a href="https://new.brightspyre.com/jobs/123/qa-engineer">QA Engineer</a></h3>
+  <span class="company">TestCo</span>
+  <span class="location">Islamabad</span>
+</div>
+</body></html>
+"""
+
+
+def test_brightspyre_falls_back_to_the_second_url_when_first_fails(monkeypatch):
+    monkeypatch.setenv("JOB_SOURCE_BRIGHTSPYRE_ENABLED", "true")
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.host)
+        if "new.brightspyre.com" in request.url.host:
+            return httpx.Response(404)
+        return httpx.Response(200, text=BRIGHTSPYRE_FIXTURE)
+
+    original = job_sources.httpx.AsyncClient
+
+    class Patched(original):
+        def __init__(self, *args, **kwargs):
+            kwargs["transport"] = httpx.MockTransport(handler)
+            super().__init__(*args, **kwargs)
+
+    monkeypatch.setattr(job_sources.httpx, "AsyncClient", Patched)
+    result = asyncio.run(search_jobs("python", "Pakistan"))
+    assert "BrightSpyre" in result["sources_used"]
+    assert any(j["source_name"] == "BrightSpyre" for j in result["jobs"])
+    assert calls == ["new.brightspyre.com", "www.brightspyre.com"]  # primary then fallback
 
 
 # ---------- saved searches routes ----------

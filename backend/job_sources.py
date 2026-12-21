@@ -24,7 +24,9 @@ import logging
 import os
 import re
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from math import ceil
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote_plus, urljoin, urlparse
@@ -67,9 +69,9 @@ LINK_PLATFORMS: List[Dict[str, str]] = [
     {"id": "rozee", "name": "Rozee.pk", "region": "Pakistan",
      "url": "https://www.rozee.pk/job/jsearch/q/{q}"},
     {"id": "mustakbil", "name": "Mustakbil", "region": "Pakistan",
-     "url": "https://www.mustakbil.com/jobs/search?keyword={q}"},
+     "url": "https://www.mustakbil.com/"},
     {"id": "brightspyre", "name": "BrightSpyre", "region": "Pakistan",
-     "url": "https://www.brightspyre.com/jobs?keyword={q}"},
+     "url": "https://new.brightspyre.com/jobs/index22.php?jobsearch={q}"},
     {"id": "paperpk", "name": "PaperPk.com", "region": "Pakistan",
      "url": "https://paperpk.com/filter.php"},
     {"id": "linkedin", "name": "LinkedIn Jobs", "region": "International",
@@ -97,13 +99,26 @@ def build_link_platforms(keywords: str, location: str) -> List[Dict[str, str]]:
 # Scraped boards (job boards without a documented search API)
 # ---------------------------------------------------------------------------
 
-SCRAPE_SOURCES: List[Dict[str, str]] = [
+# Public RSS feed for Pakistan jobs (used for Mustakbil — see SCRAPE_SOURCES below).
+MUSTAKBIL_RSS_URL = "https://rss.mustakbil.com/jobs-rss?c=162"
+
+SCRAPE_SOURCES: List[Dict[str, Any]] = [
     {"id": "rozee", "name": "Rozee.pk", "enabled_env": "JOB_SOURCE_ROZEE_ENABLED",
-     "search_url": "https://www.rozee.pk/job/jsearch/q/{q}"},
+     "search_urls": ["https://www.rozee.pk/job/jsearch/q/{q}"]},
+    # Mustakbil has no keyword-search page (its listing pages sit behind Cloudflare
+    # challenges for datacenter IPs); its public RSS feed is the reliable entry point
+    # and keyword matching happens after the fetch, on our side.
     {"id": "mustakbil", "name": "Mustakbil", "enabled_env": "JOB_SOURCE_MUSTAKBIL_ENABLED",
-     "search_url": "https://www.mustakbil.com/jobs/search?keyword={q}"},
+     "rss_url": MUSTAKBIL_RSS_URL,
+     "search_urls": ["https://www.mustakbil.com/jobs/search?keyword={q}"],
+     "setup": "No key needed. Read from the site's public RSS feed."},
+    # The current search page lives on new.brightspyre.com; the old www URL is kept
+    # as a fallback in case the site moves it again.
     {"id": "brightspyre", "name": "BrightSpyre", "enabled_env": "JOB_SOURCE_BRIGHTSPYRE_ENABLED",
-     "search_url": "https://www.brightspyre.com/jobs?keyword={q}"},
+     "search_urls": [
+         "https://new.brightspyre.com/jobs/index22.php?jobsearch={q}",
+         "https://www.brightspyre.com/jobs?keyword={q}",
+     ]},
 ]
 
 SCRAPE_HEADERS = {
@@ -158,7 +173,7 @@ def source_status() -> List[Dict[str, Any]]:
         status.append({
             "id": spec["id"], "name": spec["name"], "type": "scrape",
             "configured": _env_flag(spec["enabled_env"], True),
-            "setup": "No key needed. Read directly from the site's own search results page.",
+            "setup": spec.get("setup") or "No key needed. Read directly from the site's own search results page.",
         })
     return status
 
@@ -680,18 +695,104 @@ async def _scrape_get(client: httpx.AsyncClient, url: str) -> httpx.Response:
     raise httpx.TransportError(f"scrape request failed for {url}")
 
 
-async def fetch_scraped_board(
-    client: httpx.AsyncClient, spec: Dict[str, str], keywords: str, now: datetime,
+def _rss_child_text(item: ET.Element, name: str) -> str:
+    for child in item:
+        if child.tag.split("}")[-1] == name:
+            return (child.text or "").strip()
+    return ""
+
+
+def parse_rss_jobs(
+    xml_text: str, *, source: str, source_name: str, keywords: str, now: datetime,
 ) -> List[Dict[str, Any]]:
-    url = spec["search_url"].format(q=quote_plus(keywords or "jobs"))
-    resp = await _scrape_get(client, url)
-    return parse_job_board_html(
-        resp.text,
-        source=spec["id"],
-        source_name=spec["name"],
-        base_url=str(resp.url),
-        now=now,
-    )
+    """Parse an RSS feed of job postings. Keyword matching happens here (the feed
+    itself is not searched); records without a working https link are dropped."""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+    terms = [term for term in clean_text(keywords).lower().split() if len(term) >= 2]
+    jobs: List[Dict[str, Any]] = []
+    for item in root.iter():
+        if item.tag.split("}")[-1] != "item":
+            continue
+        title = _rss_child_text(item, "title")
+        link = _rss_child_text(item, "link")
+        description = _rss_child_text(item, "description")
+        published = _rss_child_text(item, "pubDate")
+        haystack = f"{title} {description}".lower()
+        if terms and not any(term in haystack for term in terms):
+            continue
+        if link.startswith("http://"):
+            link = "https://" + link[len("http://"):]  # same host, https upgrade only
+        posted_at = None
+        if published:
+            try:
+                posted_at = parsedate_to_datetime(published).isoformat()
+            except (TypeError, ValueError):
+                posted_at = None
+        job = normalize_job(
+            source=source,
+            native_id=None,
+            title=title,
+            company=None,
+            location=None,
+            description=description,
+            apply_url=link,
+            posted_at=posted_at,
+            source_name=source_name,
+            now=now,
+        )
+        if job:
+            jobs.append(job)
+    return jobs
+
+
+async def fetch_scraped_board(
+    client: httpx.AsyncClient, spec: Dict[str, Any], keywords: str, now: datetime,
+) -> List[Dict[str, Any]]:
+    """Fetch one scraped board: RSS first when the spec has one, then each search URL
+    in order until one returns parseable listings. Raises only if every route fails."""
+    last_error: Optional[Exception] = None
+    last_empty: Optional[List[Dict[str, Any]]] = None
+
+    rss_url = spec.get("rss_url")
+    if rss_url:
+        try:
+            resp = await _scrape_get(client, rss_url)
+            jobs = parse_rss_jobs(
+                resp.text, source=spec["id"], source_name=spec["name"],
+                keywords=keywords, now=now,
+            )
+            if jobs:
+                return jobs
+            last_empty = jobs
+        except httpx.HTTPError as exc:
+            last_error = exc
+
+    for template in spec.get("search_urls") or []:
+        url = template.format(q=quote_plus(keywords or "jobs"))
+        try:
+            resp = await _scrape_get(client, url)
+        except httpx.HTTPError as exc:
+            last_error = exc
+            continue
+        jobs = parse_job_board_html(
+            resp.text,
+            source=spec["id"],
+            source_name=spec["name"],
+            base_url=str(resp.url),
+            now=now,
+        )
+        if jobs:
+            return jobs
+        last_empty = jobs
+
+    if last_empty is not None:
+        return last_empty  # routes answered but held no listings: not an error
+    if last_error is not None:
+        raise last_error
+    raise httpx.TransportError(f"no URL configured for {spec.get('id', 'source')}")
 
 
 # ---------------------------------------------------------------------------
