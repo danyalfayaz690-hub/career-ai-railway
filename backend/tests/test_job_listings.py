@@ -27,6 +27,9 @@ NOW = datetime(2026, 12, 14, tzinfo=timezone.utc)
 def no_job_keys(monkeypatch):
     for name in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "JOOBLE_API_KEY", "JOB_SOURCE_REMOTIVE_ENABLED"):
         monkeypatch.delenv(name, raising=False)
+    # Scraped boards default to ON in production; keep this suite offline.
+    for name in ("JOB_SOURCE_ROZEE_ENABLED", "JOB_SOURCE_MUSTAKBIL_ENABLED", "JOB_SOURCE_BRIGHTSPYRE_ENABLED"):
+        monkeypatch.setenv(name, "false")
     job_sources.clear_cache()
     yield
     job_sources.clear_cache()
