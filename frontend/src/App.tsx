@@ -299,6 +299,22 @@ function MainApp({ student, onSignedOut }: { student: Student; onSignedOut: () =
 type Phase = "checking" | "guest" | "member";
 type AuthView = "welcome" | "login" | "signup" | "forgot";
 
+/**
+ * Dismiss the boot splash that index.html painted before React mounted.
+ * It always gets a brief moment of presence, then fades through into the
+ * app; a load that was already fast cuts straight to the fade.
+ */
+function dismissBootSplash() {
+  const splash = document.getElementById("boot-splash");
+  if (!splash || splash.dataset.dismissing === "1") return;
+  splash.dataset.dismissing = "1";
+  const wait = Math.max(0, 220 - performance.now());
+  window.setTimeout(() => {
+    splash.classList.add("boot-splash-out");
+    window.setTimeout(() => splash.remove(), 520);
+  }, wait);
+}
+
 export default function App() {
   const [phase, setPhase] = useState<Phase>(() => (getToken() ? "checking" : "guest"));
   const [student, setStudent] = useState<Student | null>(null);
@@ -334,6 +350,13 @@ export default function App() {
     return () => {
       cancelled = true;
     };
+  }, [phase]);
+
+  // Once the first real state resolves (member or guest), hand off from the
+  // static boot splash to the interface with a short cinematic fade.
+  useEffect(() => {
+    if (phase === "checking") return;
+    dismissBootSplash();
   }, [phase]);
 
   function handleSignedIn(token: string, data: Student, remember: boolean) {

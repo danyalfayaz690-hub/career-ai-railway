@@ -31,6 +31,55 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Boot splash: painted by the HTML itself so there is never a blank
+         frame; App.tsx fades it out once the first real state resolves. -->
+    <div id="boot-splash" role="status">
+      <span class="bs-blob bs-blob-a" aria-hidden="true"></span>
+      <span class="bs-blob bs-blob-b" aria-hidden="true"></span>
+      <div class="bs-particles" aria-hidden="true">
+        <span style="--x: 8%; --y: 20%; --s: 5px; --dur: 6.8s; --delay: -1.2s"></span>
+        <span style="--x: 18%; --y: 72%; --s: 4px; --dur: 7.4s; --delay: -3.1s"></span>
+        <span style="--x: 26%; --y: 34%; --s: 6px; --dur: 8.2s; --delay: -0.6s"></span>
+        <span style="--x: 34%; --y: 84%; --s: 4px; --dur: 6.2s; --delay: -2.4s"></span>
+        <span style="--x: 44%; --y: 14%; --s: 5px; --dur: 7.8s; --delay: -4.2s"></span>
+        <span style="--x: 56%; --y: 76%; --s: 6px; --dur: 8.6s; --delay: -1.8s"></span>
+        <span style="--x: 64%; --y: 26%; --s: 4px; --dur: 6.6s; --delay: -3.6s"></span>
+        <span style="--x: 72%; --y: 62%; --s: 5px; --dur: 7.2s; --delay: -0.9s"></span>
+        <span style="--x: 80%; --y: 18%; --s: 4px; --dur: 8.4s; --delay: -2.8s"></span>
+        <span style="--x: 88%; --y: 48%; --s: 6px; --dur: 6.4s; --delay: -4.6s"></span>
+        <span style="--x: 14%; --y: 52%; --s: 4px; --dur: 7.6s; --delay: -2.1s"></span>
+        <span style="--x: 92%; --y: 80%; --s: 5px; --dur: 8s; --delay: -1.5s"></span>
+      </div>
+      <div class="bs-center">
+        <span class="bs-logo-wrap">
+          <span class="bs-glow" aria-hidden="true"></span>
+          <span class="bs-logo octagon" aria-hidden="true">
+            <img src="/uot-logo.png" alt="" width="40" height="45" />
+          </span>
+        </span>
+        <div class="bs-identity">
+          <p class="bs-wordmark">UOT Career AI</p>
+          <p class="bs-sub">University of Technology Nowshera</p>
+        </div>
+        <span class="bs-ring" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" focusable="false">
+            <circle class="bs-ring-track" cx="24" cy="24" r="20" />
+            <circle class="bs-ring-comet" cx="24" cy="24" r="20" />
+          </svg>
+        </span>
+        <p class="bs-status">
+          Preparing your experience<span class="bs-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        </p>
+      </div>
+    </div>
+    <noscript>
+      <style>
+        #boot-splash { display: none; }
+      </style>
+      <p style="margin: 0; min-height: 100vh; box-sizing: border-box; padding: 64px 24px; text-align: center; font-family: system-ui, sans-serif; color: #3e4a3d; background: #f1fcf4;">
+        UOT Career AI needs JavaScript to run. Please enable JavaScript in your browser and reload this page.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
