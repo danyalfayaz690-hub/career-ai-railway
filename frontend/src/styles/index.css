@@ -317,3 +317,220 @@
   border-radius: 999px;
   background: linear-gradient(90deg, var(--color-gold-400), transparent);
 }
+
+/* ------------------------------------------------------------------ */
+/* Boot splash — painted straight from index.html, dismissed by App.    */
+/* Motion is transform/opacity only (compositor-friendly): drifting    */
+/* ambient gradients, particles, a floating crest with a soft glow,     */
+/* a comet ring, and a staggered entrance for each element.            */
+/* ------------------------------------------------------------------ */
+
+#boot-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--app-bg);
+  contain: layout paint;
+}
+
+#boot-splash .bs-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+}
+
+/* ambient light — transform-only drift, no blur filters */
+.bs-blob {
+  position: absolute;
+  width: 58vmax;
+  height: 58vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  will-change: transform;
+}
+.bs-blob-a {
+  top: -24vmax;
+  right: -16vmax;
+  background: radial-gradient(closest-side, rgba(0, 160, 64, 0.17), rgba(0, 160, 64, 0) 72%);
+  animation: bs-drift-a 17s ease-in-out infinite alternate;
+}
+.bs-blob-b {
+  bottom: -26vmax;
+  left: -18vmax;
+  background: radial-gradient(closest-side, rgba(240, 176, 24, 0.15), rgba(240, 176, 24, 0) 72%);
+  animation: bs-drift-b 21s ease-in-out infinite alternate;
+}
+@keyframes bs-drift-a {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-7vmax, 5vmax, 0) scale(1.1); }
+}
+@keyframes bs-drift-b {
+  from { transform: translate3d(0, 0, 0) scale(1.06); }
+  to { transform: translate3d(6vmax, -4vmax, 0) scale(1); }
+}
+
+/* floating particles */
+.bs-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.bs-particles span {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: var(--accent-text);
+  opacity: 0.25;
+  will-change: transform, opacity;
+  animation: bs-particle var(--dur) ease-in-out var(--delay) infinite alternate;
+}
+.bs-particles span:nth-child(3n) {
+  background: var(--color-gold-500);
+}
+@keyframes bs-particle {
+  from { transform: translate3d(0, 0, 0); opacity: 0.18; }
+  to { transform: translate3d(10px, -26px, 0); opacity: 0.7; }
+}
+
+/* crest: slow float with a breathing glow behind it */
+.bs-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  animation: bs-float 5.2s ease-in-out infinite;
+  will-change: transform;
+}
+.bs-glow {
+  grid-area: 1 / 1;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 144, 56, 0.2), rgba(0, 144, 56, 0) 72%);
+  animation: bs-glow 3.8s ease-in-out infinite;
+}
+.bs-logo {
+  grid-area: 1 / 1;
+  width: 68px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+.bs-logo img {
+  height: 44px;
+  width: auto;
+}
+@keyframes bs-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+@keyframes bs-glow {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.14); opacity: 0.95; }
+}
+
+/* identity */
+.bs-identity {
+  margin-top: 22px;
+  animation: bs-rise 0.75s 0.08s both;
+}
+.bs-wordmark {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+.bs-sub {
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/* comet ring — the rotating arc is a transform, not a painted sweep */
+.bs-ring {
+  margin-top: 26px;
+  animation: bs-rise 0.75s 0.16s both;
+}
+.bs-ring svg {
+  display: block;
+  animation: bs-spin 1.15s linear infinite;
+  will-change: transform;
+}
+.bs-ring-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 3;
+}
+.bs-ring-comet {
+  fill: none;
+  stroke: var(--accent-text);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 40 86;
+}
+@keyframes bs-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* status line with a soft blinking ellipsis */
+.bs-status {
+  margin-top: 20px;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  animation: bs-rise 0.75s 0.24s both;
+}
+.bs-dots {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+.bs-dots i {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.3;
+  animation: bs-blink 1.4s ease-in-out infinite;
+}
+.bs-dots i:nth-child(2) { animation-delay: 0.22s; }
+.bs-dots i:nth-child(3) { animation-delay: 0.44s; }
+@keyframes bs-blink {
+  0%, 75%, 100% { opacity: 0.28; transform: translateY(0); }
+  35% { opacity: 1; transform: translateY(-2px); }
+}
+
+@keyframes bs-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* exit — a gentle push-through into the application */
+#boot-splash.boot-splash-out {
+  animation: bs-exit 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  pointer-events: none;
+}
+@keyframes bs-exit {
+  to { opacity: 0; transform: scale(1.045); }
+}
+
+/* static, fully legible splash when motion is not wanted */
+@media (prefers-reduced-motion: reduce) {
+  #boot-splash,
+  #boot-splash * {
+    animation: none !important;
+  }
+}
