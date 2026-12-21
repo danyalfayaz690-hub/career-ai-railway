@@ -667,7 +667,9 @@ export const JobsPanel: React.FC = () => {
 
       {!loading && data && (
         <>
-          {data.warnings.length > 0 && (
+          {/* Source warnings only when they explain an empty result; a partial
+              outage is not worth alarming a student who already has listings. */}
+          {data.warnings.length > 0 && data.total === 0 && (
             <ul className="flex flex-col gap-1 text-xs text-muted">
               {data.warnings.map((warning) => (
                 <li key={warning}>• {warning}</li>
