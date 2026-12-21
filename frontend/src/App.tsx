@@ -301,14 +301,15 @@ type AuthView = "welcome" | "login" | "signup" | "forgot";
 
 /**
  * Dismiss the boot splash that index.html painted before React mounted.
- * It always gets a brief moment of presence, then fades through into the
- * app; a load that was already fast cuts straight to the fade.
+ * It holds for at least ~4.2 seconds (so the animation reads fully even on
+ * fast connections), then fades through into the app; a load that took
+ * longer than that fades as soon as it resolves.
  */
 function dismissBootSplash() {
   const splash = document.getElementById("boot-splash");
   if (!splash || splash.dataset.dismissing === "1") return;
   splash.dataset.dismissing = "1";
-  const wait = Math.max(0, 220 - performance.now());
+  const wait = Math.max(0, 4200 - performance.now());
   window.setTimeout(() => {
     splash.classList.add("boot-splash-out");
     window.setTimeout(() => splash.remove(), 520);
