@@ -132,6 +132,9 @@ def test_health_and_security_headers(client):
     assert r.status_code == 200
     assert r.headers["x-content-type-options"] == "nosniff"
     assert r.headers["cache-control"] == "no-store"
+    assert r.headers["x-frame-options"] == "DENY"
+    assert r.headers["referrer-policy"] == "no-referrer"
+    assert r.headers["strict-transport-security"].startswith("max-age=")
 
 
 # ---------------------------- keyword extraction --------------------------------

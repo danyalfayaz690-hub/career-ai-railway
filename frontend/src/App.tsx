@@ -163,6 +163,13 @@ function MainApp({ student, onSignedOut }: { student: Student; onSignedOut: () =
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-app text-ink">
+      {/* keyboard users can jump past the nav to the screen content */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lift"
+      >
+        Skip to content
+      </a>
       {isDesktop && (
         <header className="flex h-16 shrink-0 items-center gap-8 border-b border-line bg-surface px-6">
           <div className="flex min-w-0 shrink-0 items-center gap-3">
@@ -224,7 +231,7 @@ function MainApp({ student, onSignedOut }: { student: Student; onSignedOut: () =
           />
         )}
 
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div id="main-content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col outline-none">
           {!isDesktop && (
             <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-line px-2">
               <button

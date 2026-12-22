@@ -572,12 +572,12 @@ export const JobsPanel: React.FC = () => {
   return (
     <section aria-labelledby="live-jobs-heading" className="flex flex-col gap-4">
       <div>
-        <h2
+        <h1
           id="live-jobs-heading"
           className="marker font-display text-xl font-semibold tracking-tight text-ink"
         >
           Live jobs &amp; opportunities
-        </h2>
+        </h1>
         <p className="mt-3 text-sm leading-relaxed text-muted">
           Search jobs from official APIs and Pakistan's top boards. Every listing shows its source — we never invent
           jobs.
