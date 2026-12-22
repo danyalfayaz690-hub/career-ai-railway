@@ -17,8 +17,14 @@ const SECONDARY =
 function Logo() {
   return (
     <div className="flex flex-col items-center gap-3 text-center">
-      <span className="octagon flex h-14 w-14 items-center justify-center bg-white">
-        <img src="/uot-logo.png" alt="University of Technology Nowshera crest" width={56} height={63} className="h-9 w-auto" />
+      <span className="octagon flex h-28 w-28 items-center justify-center bg-white">
+        <img
+          src="/uot-logo.png"
+          alt="University of Technology Nowshera crest"
+          width={85}
+          height={96}
+          className="h-24 w-auto"
+        />
       </span>
       <div>
         <p className="font-display text-lg font-semibold text-ink">UOT Career AI</p>
