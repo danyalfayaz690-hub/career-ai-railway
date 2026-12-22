@@ -31,3 +31,6 @@ database/uploads/
 
 # Local student databases and uploads (never commit)
 *.sqlite3
+
+# Test virtualenv (session-local)
+.venv-test/

@@ -8,7 +8,7 @@ interface OpportunitiesScreenProps {
 }
 
 export const OpportunitiesScreen: React.FC<OpportunitiesScreenProps> = ({ onAsk }) => (
-  <div className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
+  <main className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
     <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-4 pb-6 pt-5 lg:max-w-7xl lg:px-10 lg:pt-10">
       <JobsPanel />
 
@@ -45,5 +45,5 @@ export const OpportunitiesScreen: React.FC<OpportunitiesScreenProps> = ({ onAsk 
         ))}
       </ul>
     </div>
-  </div>
+  </main>
 );

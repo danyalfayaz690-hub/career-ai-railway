@@ -265,7 +265,7 @@ export function AccountScreen({ student, onSignedOut }: { student: Student; onSi
     .join("");
 
   return (
-    <div className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
+    <main className="screen-in scroll-quiet min-h-0 flex-1 overflow-y-auto">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 pb-10 pt-5 lg:px-10 lg:pt-10">
         {notice && (
           <p
@@ -287,7 +287,7 @@ export function AccountScreen({ student, onSignedOut }: { student: Student; onSi
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-xl font-semibold text-ink">{profile?.full_name ?? student.full_name}</p>
+            <h1 className="font-display text-xl font-semibold text-ink">{profile?.full_name ?? student.full_name}</h1>
             <p className="text-sm text-muted">Registration number: {student.registration_number}</p>
             {profile?.department && <p className="text-sm text-muted">{profile.department}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
@@ -389,6 +389,6 @@ export function AccountScreen({ student, onSignedOut }: { student: Student; onSi
           <button type="button" className={BTN_GHOST} onClick={signOut} disabled={busy}>Sign out</button>
         </section>
       </div>
-    </div>
+    </main>
   );
 }
