@@ -117,8 +117,8 @@ export function WelcomeScreen({ onNavigate }: { onNavigate: (view: AuthView) => 
           Plan your career with the University of Technology Nowshera
         </h1>
         <p className="mt-4 text-[15px] leading-relaxed text-muted">
-          An AI career counsellor for enrolled students. Ask about degrees, admissions, roadmaps and CV feedback,
-          with answers drawn from official university information.
+          An AI career counsellor for enrolled students. Ask about majors, course roadmaps, and CV feedback, with
+          answers drawn from official university information.
         </p>
         <div className="mt-8 flex flex-col gap-3">
           <button type="button" className={PRIMARY} onClick={() => onNavigate("login")}>
@@ -129,8 +129,8 @@ export function WelcomeScreen({ onNavigate }: { onNavigate: (view: AuthView) => 
           </button>
         </div>
         <p className="mt-8 text-xs leading-relaxed text-muted">
-          Only students listed by the university can create an account. Your conversations are saved to your
-          account and are visible only to you. Messages are processed by a third-party AI provider.
+          Only currently enrolled students can create an account. Your conversations are private and saved to your
+          account. Messages are processed by a third-party AI provider.
         </p>
       </div>
     </div>
