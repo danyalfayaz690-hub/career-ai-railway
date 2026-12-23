@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { API_BASE } from "../config";
+import { MessageContent } from "./MessageContent";
 
 type Stats = {
   total_students: number;
@@ -713,29 +714,39 @@ export function AdminPage() {
                                   {formatUtc(c.created_at)}
                                 </span>
                               </h4>
-                              <ul className="flex flex-col gap-2">
+                              <ul className="flex flex-col gap-4">
                                 {c.messages.map((m, i) => (
-                                  <li
-                                    key={i}
-                                    className={`rounded-xl border px-3 py-2 text-sm ${
-                                      m.role === "user"
-                                        ? "border-accent/30 bg-accent-soft"
-                                        : "border-line bg-surface"
-                                    }`}
-                                  >
-                                    <span
-                                      className={`mr-2 text-[10px] font-bold uppercase tracking-wider ${
-                                        m.role === "user" ? "text-accent-text" : "text-faint"
-                                      }`}
-                                    >
-                                      {m.role === "user" ? "Student" : "AI"}
-                                    </span>
-                                    <span className="whitespace-pre-wrap break-words text-ink">
-                                      {m.content}
-                                    </span>
-                                    <span className="mt-1 block text-right text-[10px] tabular-nums text-faint">
-                                      {formatUtc(m.created_at)}
-                                    </span>
+                                  <li key={i} className="flex flex-col gap-1">
+                                    <div className="flex items-baseline justify-between gap-3">
+                                      <span
+                                        className={`text-[10px] font-bold uppercase tracking-wider ${
+                                          m.role === "user" ? "text-accent-text" : "text-faint"
+                                        }`}
+                                      >
+                                        {m.role === "user" ? "Student" : "AI counsellor"}
+                                      </span>
+                                      <span className="text-[10px] tabular-nums text-faint">
+                                        {formatUtc(m.created_at)}
+                                      </span>
+                                    </div>
+                                    {m.role === "user" ? (
+                                      <div className="flex justify-end">
+                                        <p className="max-w-[90%] whitespace-pre-wrap break-words rounded-3xl bg-bubble px-4 py-2.5 text-sm leading-relaxed text-white">
+                                          {m.content}
+                                        </p>
+                                      </div>
+                                    ) : (
+                                      <div className="flex gap-2.5">
+                                        <img
+                                          src="/uot-logo.png"
+                                          alt=""
+                                          className="mt-0.5 h-7 w-7 shrink-0 rounded-full object-contain"
+                                        />
+                                        <div className="min-w-0 flex-1 text-sm leading-relaxed text-ink">
+                                          <MessageContent content={m.content} />
+                                        </div>
+                                      </div>
+                                    )}
                                   </li>
                                 ))}
                               </ul>
