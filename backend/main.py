@@ -1,15 +1,17 @@
 from contextlib import asynccontextmanager
 import logging
 import os
+import secrets
 from pathlib import Path
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dotenv import load_dotenv
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from auto_scraper import run_uot_sync
 from routes import router as career_router
+from student_db import get_db
 from student_routes import router as student_router
 from job_routes import router as job_router
 from voice_routes import router as voice_router
@@ -98,6 +100,71 @@ async def security_headers(request: Request, call_next):
         "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
     )
     return response
+
+
+@app.get("/api/admin/stats")
+def admin_stats(request: Request):
+    """Aggregated usage stats for the operator, protected by the ADMIN_TOKEN env var."""
+    expected = os.getenv("ADMIN_TOKEN", "").strip()
+    if not expected:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin access is not configured. Set ADMIN_TOKEN in the service variables.",
+        )
+    supplied = request.headers.get("X-Admin-Token", "")
+    if not supplied or not secrets.compare_digest(
+        supplied.encode("utf-8"), expected.encode("utf-8")
+    ):
+        raise HTTPException(status_code=401, detail="Invalid admin token.")
+
+    with get_db() as conn:
+        def count(sql: str) -> int:
+            return int(conn.execute(sql).fetchone()[0])
+
+        totals = {
+            "total_students": count("SELECT count(*) FROM students"),
+            "registered_today": count(
+                "SELECT count(*) FROM students WHERE substr(created_at, 1, 10) = date('now')"
+            ),
+            "registered_last_7d": count(
+                "SELECT count(*) FROM students "
+                "WHERE created_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 days')"
+            ),
+            "active_last_7d": count(
+                "SELECT count(DISTINCT student_id) FROM student_conversations "
+                "WHERE updated_at >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-7 days')"
+            ),
+            "logins_last_24h": count(
+                "SELECT count(*) FROM students "
+                "WHERE last_login >= strftime('%Y-%m-%dT%H:%M:%S', 'now', '-1 day')"
+            ),
+            "students_ever_logged_in": count(
+                "SELECT count(*) FROM students WHERE last_login IS NOT NULL"
+            ),
+            "total_conversations": count("SELECT count(*) FROM student_conversations"),
+            "total_messages": count("SELECT count(*) FROM student_messages"),
+        }
+        daily = conn.execute(
+            "SELECT substr(created_at, 1, 10) AS day, count(*) AS n FROM students "
+            "GROUP BY day ORDER BY day DESC LIMIT 14"
+        ).fetchall()
+        recent = conn.execute(
+            "SELECT full_name, registration_number, last_login FROM students "
+            "WHERE last_login IS NOT NULL ORDER BY last_login DESC LIMIT 10"
+        ).fetchall()
+
+    return {
+        **totals,
+        "daily_registrations": [{"day": r["day"], "count": r["n"]} for r in daily],
+        "recent_logins": [
+            {
+                "full_name": r["full_name"],
+                "registration_number": r["registration_number"],
+                "last_login": r["last_login"],
+            }
+            for r in recent
+        ],
+    }
 
 
 # Public Career Counselling & Resume Review routes (no login required)
