@@ -743,3 +743,84 @@ def test_admin_student_messages_paginates_conversations(client, monkeypatch):
 def test_admin_student_messages_unknown_student_404(client, monkeypatch):
     monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
     assert admin_get(client, "/api/admin/students/9999/messages").status_code == 404
+
+
+def admin_patch(client, path, payload, token=ADMIN):
+    return client.patch(path, json=payload, headers={"X-Admin-Token": token})
+
+
+def admin_delete(client, path, token=ADMIN):
+    return client.delete(path, headers={"X-Admin-Token": token})
+
+
+def test_admin_block_and_unblock_are_enforced_at_login(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    r = admin_patch(client, "/api/admin/students/1", {"account_status": "disabled"})
+    assert r.status_code == 200
+    assert r.json()["account_status"] == "disabled"
+    assert login(client).status_code == 403  # blocked students cannot sign in
+
+    r = admin_patch(client, "/api/admin/students/1", {"account_status": "active"})
+    assert r.json()["account_status"] == "active"
+    assert login(client).status_code == 200
+
+
+def test_admin_reject_and_verify_are_enforced_at_login(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    r = admin_patch(client, "/api/admin/students/1", {"verification_status": "rejected"})
+    assert r.status_code == 200
+    assert r.json()["verification_status"] == "rejected"
+    assert login(client).status_code == 403
+
+    r = admin_patch(client, "/api/admin/students/1", {"verification_status": "verified"})
+    assert r.json()["verification_status"] == "verified"
+    assert login(client).status_code == 200
+
+
+def test_admin_update_validates_input(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    assert admin_patch(client, "/api/admin/students/1", {}).status_code == 422
+    r = admin_patch(client, "/api/admin/students/1", {"account_status": "banned"})
+    assert r.status_code == 422
+    r = admin_patch(client, "/api/admin/students/1", {"verification_status": "maybe"})
+    assert r.status_code == 422
+    assert admin_patch(client, "/api/admin/students/9999", {"account_status": "disabled"}).status_code == 404
+
+
+def test_admin_mutations_require_the_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    assert client.patch("/api/admin/students/1", json={"account_status": "disabled"}).status_code == 401
+    assert client.delete("/api/admin/students/1").status_code == 401
+    assert admin_patch(client, "/api/admin/students/1", {"account_status": "disabled"}, token="x").status_code == 401
+    assert admin_delete(client, "/api/admin/students/1", token="x").status_code == 401
+
+
+def test_admin_delete_removes_the_account_and_its_history(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    _seed_history()
+    with get_db() as conn:
+        assert conn.execute(
+            "SELECT count(*) FROM student_conversations"
+        ).fetchone()[0] == 1
+
+    r = admin_delete(client, "/api/admin/students/1")
+    assert r.status_code == 200
+    assert r.json() == {"deleted": 1}
+
+    # account gone from the admin list and cannot log in any more
+    assert admin_get(client, "/api/admin/students").json()["students"] == []
+    assert login(client).status_code == 401
+
+    # cascade removed conversations + messages; roster entry survives (re-registration stays possible)
+    with get_db() as conn:
+        assert conn.execute("SELECT count(*) FROM student_conversations").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM student_messages").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM students").fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM student_roster").fetchone()[0] == 2
+
+    assert admin_delete(client, "/api/admin/students/1").status_code == 404
