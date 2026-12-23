@@ -102,9 +102,8 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-@app.get("/api/admin/stats")
-def admin_stats(request: Request):
-    """Aggregated usage stats for the operator, protected by the ADMIN_TOKEN env var."""
+def _require_admin(request: Request) -> None:
+    """Shared guard for every /api/admin endpoint: ADMIN_TOKEN env var, timing-safe."""
     expected = os.getenv("ADMIN_TOKEN", "").strip()
     if not expected:
         raise HTTPException(
@@ -116,6 +115,12 @@ def admin_stats(request: Request):
         supplied.encode("utf-8"), expected.encode("utf-8")
     ):
         raise HTTPException(status_code=401, detail="Invalid admin token.")
+
+
+@app.get("/api/admin/stats")
+def admin_stats(request: Request):
+    """Aggregated usage stats for the operator, protected by the ADMIN_TOKEN env var."""
+    _require_admin(request)
 
     with get_db() as conn:
         def count(sql: str) -> int:
@@ -164,6 +169,109 @@ def admin_stats(request: Request):
             }
             for r in recent
         ],
+    }
+
+
+_ADMIN_PROFILE_FIELDS = (
+    "phone", "city", "country", "date_of_birth", "department", "degree_program",
+    "current_semester", "admission_year", "expected_graduation_year", "bio",
+    "skills", "career_interests", "github_url", "linkedin_url", "portfolio_url",
+)
+
+
+@app.get("/api/admin/students")
+def admin_students(request: Request):
+    """Everything students entered on the registration and profile forms, plus activity counts."""
+    _require_admin(request)
+    with get_db() as conn:
+        rows = conn.execute(
+            """
+            SELECT s.student_id, s.full_name, s.registration_number, s.email,
+                   s.account_status, s.verification_status, s.created_at, s.last_login,
+                   p.student_id AS profile_id,
+                   p.phone, p.city, p.country, p.date_of_birth, p.department,
+                   p.degree_program, p.current_semester, p.admission_year,
+                   p.expected_graduation_year, p.bio, p.skills, p.career_interests,
+                   p.github_url, p.linkedin_url, p.portfolio_url,
+                   (SELECT count(*) FROM student_conversations c
+                     WHERE c.student_id = s.student_id) AS conversation_count,
+                   (SELECT count(*) FROM student_messages m
+                      JOIN student_conversations c ON c.conversation_id = m.conversation_id
+                     WHERE c.student_id = s.student_id) AS message_count
+            FROM students s
+            LEFT JOIN student_profiles p ON p.student_id = s.student_id
+            ORDER BY s.created_at DESC, s.student_id DESC
+            """
+        ).fetchall()
+
+    students = []
+    for r in rows:
+        students.append(
+            {
+                "student_id": r["student_id"],
+                "full_name": r["full_name"],
+                "registration_number": r["registration_number"],
+                "email": r["email"],
+                "account_status": r["account_status"],
+                "verification_status": r["verification_status"],
+                "created_at": r["created_at"],
+                "last_login": r["last_login"],
+                "conversation_count": r["conversation_count"],
+                "message_count": r["message_count"],
+                "profile": (
+                    {k: r[k] for k in _ADMIN_PROFILE_FIELDS}
+                    if r["profile_id"] is not None
+                    else None
+                ),
+            }
+        )
+    return {"students": students}
+
+
+@app.get("/api/admin/students/{student_id}/messages")
+def admin_student_messages(
+    student_id: int, request: Request, limit: int = 50, offset: int = 0
+):
+    """The complete saved chat history for one student — messages are stored forever."""
+    _require_admin(request)
+    limit = max(1, min(limit, 200))
+    offset = max(0, offset)
+    with get_db() as conn:
+        student = conn.execute(
+            "SELECT student_id, full_name, registration_number FROM students WHERE student_id = ?",
+            (student_id,),
+        ).fetchone()
+        if student is None:
+            raise HTTPException(status_code=404, detail="Student not found.")
+        total = conn.execute(
+            "SELECT count(*) FROM student_conversations WHERE student_id = ?",
+            (student_id,),
+        ).fetchone()[0]
+        convs = conn.execute(
+            "SELECT conversation_id, title, created_at, updated_at FROM student_conversations "
+            "WHERE student_id = ? ORDER BY updated_at DESC, conversation_id DESC LIMIT ? OFFSET ?",
+            (student_id, limit, offset),
+        ).fetchall()
+        conversations = []
+        for c in convs:
+            msgs = conn.execute(
+                "SELECT role, content, created_at FROM student_messages "
+                "WHERE conversation_id = ? ORDER BY message_id",
+                (c["conversation_id"],),
+            ).fetchall()
+            conversations.append(
+                {
+                    "conversation_id": c["conversation_id"],
+                    "title": c["title"],
+                    "created_at": c["created_at"],
+                    "updated_at": c["updated_at"],
+                    "messages": [dict(m) for m in msgs],
+                }
+            )
+    return {
+        "student": dict(student),
+        "total_conversations": total,
+        "conversations": conversations,
     }
 
 

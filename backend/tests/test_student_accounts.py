@@ -649,3 +649,97 @@ def test_admin_stats_returns_real_counts(client, monkeypatch):
     recent_regs = {s["registration_number"] for s in body["recent_logins"]}
     assert recent_regs == {"EXAMPLE-0001", "EXAMPLE-0002"}
     assert ADMIN not in str(body)
+
+
+def admin_get(client, path, token=ADMIN):
+    return client.get(path, headers={"X-Admin-Token": token})
+
+
+def test_admin_students_requires_the_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    assert client.get("/api/admin/students").status_code == 401
+    assert admin_get(client, "/api/admin/students", token="nope").status_code == 401
+
+
+def test_admin_students_shows_form_data_but_never_secrets(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client, department="Computer Science", email="s1@example.com")
+    r = admin_get(client, "/api/admin/students")
+    assert r.status_code == 200
+    body = r.json()
+    assert len(body["students"]) == 1
+    s = body["students"][0]
+    assert s["registration_number"] == "EXAMPLE-0001"
+    assert s["email"] == "s1@example.com"
+    assert s["profile"]["department"] == "Computer Science"  # from the registration form
+    assert s["profile"]["city"] is None  # untouched profile fields stay null
+    assert s["last_login"] is not None
+    assert s["conversation_count"] == 0
+    assert "password" not in str(body).lower()
+    assert "argon2" not in str(body).lower()
+
+
+def _seed_history(student_id=1):
+    """Write one conversation with a user question and an AI answer directly."""
+    from student_db import utc_now
+
+    now = utc_now()
+    with get_db() as conn:
+        cur = conn.execute(
+            "INSERT INTO student_conversations (student_id, title, created_at, updated_at) "
+            "VALUES (?, 'Which major should I pick?', ?, ?)",
+            (student_id, now, now),
+        )
+        cid = cur.lastrowid
+        conn.execute(
+            "INSERT INTO student_messages (conversation_id, role, content, sources, created_at) "
+            "VALUES (?, 'user', 'Which major should I pick?', '[]', ?)",
+            (cid, now),
+        )
+        conn.execute(
+            "INSERT INTO student_messages (conversation_id, role, content, sources, created_at) "
+            "VALUES (?, 'assistant', 'Consider CS based on your interests.', '[\"guide.md\"]', ?)",
+            (cid, now),
+        )
+        return cid
+
+
+def test_admin_student_messages_returns_full_history(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    _seed_history()
+    r = admin_get(client, "/api/admin/students/1/messages")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["student"]["registration_number"] == "EXAMPLE-0001"
+    assert body["total_conversations"] == 1
+    conv = body["conversations"][0]
+    assert conv["title"] == "Which major should I pick?"
+    roles = [m["role"] for m in conv["messages"]]
+    assert roles == ["user", "assistant"]
+    assert conv["messages"][1]["content"].startswith("Consider CS")
+    assert "password" not in str(body).lower()
+
+
+def test_admin_student_messages_paginates_conversations(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    from student_db import utc_now
+
+    now = utc_now()
+    with get_db() as conn:
+        for i in range(3):
+            conn.execute(
+                "INSERT INTO student_conversations (student_id, title, created_at, updated_at) "
+                "VALUES (?, ?, ?, ?)",
+                (1, f"Topic {i}", now, now),
+            )
+    r = admin_get(client, "/api/admin/students/1/messages?limit=2")
+    body = r.json()
+    assert body["total_conversations"] == 3
+    assert len(body["conversations"]) == 2
+
+
+def test_admin_student_messages_unknown_student_404(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    assert admin_get(client, "/api/admin/students/9999/messages").status_code == 404
