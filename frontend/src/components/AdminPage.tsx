@@ -129,6 +129,9 @@ export function AdminPage() {
   const [history, setHistory] = useState<History | null>(null);
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [actionBusy, setActionBusy] = useState(false);
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const authHeaders = useCallback(
     (adminToken: string) => ({ "X-Admin-Token": adminToken }),
@@ -256,7 +259,67 @@ export function AdminPage() {
   const openStudent = (studentId: number) => {
     setHistory(null);
     setHistoryError(null);
+    setActionMsg(null);
     setSelectedId(studentId);
+  };
+
+  useEffect(() => {
+    setConfirmDeleteId(null);
+  }, [selectedId]);
+
+  const patchStudent = async (studentId: number, patch: Record<string, string>) => {
+    if (!token || actionBusy) return;
+    setActionBusy(true);
+    setActionMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/students/${studentId}`, {
+        method: "PATCH",
+        headers: authHeaders(token),
+        body: JSON.stringify(patch),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { detail?: string } | null;
+        setActionMsg(`Update failed: ${body?.detail ?? `HTTP ${res.status}`}`);
+        return;
+      }
+      setActionMsg("Account updated.");
+      await loadStudents(token);
+    } catch {
+      setActionMsg("Network error — the backend could not be reached.");
+    } finally {
+      setActionBusy(false);
+    }
+  };
+
+  const deleteStudent = async (studentId: number) => {
+    if (!token || actionBusy) return;
+    if (confirmDeleteId !== studentId) {
+      setConfirmDeleteId(studentId);
+      return;
+    }
+    setActionBusy(true);
+    setActionMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/students/${studentId}`, {
+        method: "DELETE",
+        headers: authHeaders(token),
+      });
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as { detail?: string } | null;
+        setActionMsg(`Delete failed: ${body?.detail ?? `HTTP ${res.status}`}`);
+        return;
+      }
+      setSelectedId(null);
+      setHistory(null);
+      setConfirmDeleteId(null);
+      setStudents(null); // the tab effect refetches the list without the deleted student
+      void load(token); // refresh overview counts for the next visit
+      setActionMsg("Account permanently deleted.");
+    } catch {
+      setActionMsg("Network error — the backend could not be reached.");
+    } finally {
+      setActionBusy(false);
+    }
   };
 
   const maxDaily = Math.max(1, ...(stats?.daily_registrations.map((d) => d.count) ?? [1]));
@@ -448,6 +511,11 @@ export function AdminPage() {
 
                 {students !== null && selected === null && (
                   <>
+                    {actionMsg && (
+                      <p role="status" className="text-sm text-muted">
+                        {actionMsg}
+                      </p>
+                    )}
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <h2 className="font-display text-lg font-semibold text-ink">
                         All students ({filtered.length})
@@ -509,6 +577,70 @@ export function AdminPage() {
                         </span>
                       </h2>
                     </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+                        Actions
+                      </span>
+                      <button
+                        type="button"
+                        disabled={actionBusy}
+                        onClick={() =>
+                          patchStudent(selected.student_id, {
+                            account_status:
+                              selected.account_status === "active" ? "disabled" : "active",
+                          })
+                        }
+                        className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-app disabled:opacity-60"
+                      >
+                        {selected.account_status === "active"
+                          ? "Block account"
+                          : "Unblock account"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actionBusy}
+                        onClick={() =>
+                          patchStudent(selected.student_id, {
+                            verification_status:
+                              selected.verification_status === "verified"
+                                ? "rejected"
+                                : "verified",
+                          })
+                        }
+                        className="rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold text-ink hover:bg-app disabled:opacity-60"
+                      >
+                        {selected.verification_status === "verified"
+                          ? "Reject student"
+                          : "Verify student"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={actionBusy}
+                        onClick={() => deleteStudent(selected.student_id)}
+                        className={
+                          confirmDeleteId === selected.student_id
+                            ? "rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white disabled:opacity-60"
+                            : "rounded-full border border-red-300 bg-surface px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                        }
+                      >
+                        {confirmDeleteId === selected.student_id
+                          ? "Click again — permanently delete"
+                          : "Delete account"}
+                      </button>
+                      <span className="text-xs text-faint">
+                        {selected.account_status === "disabled"
+                          ? "Blocked students cannot sign in."
+                          : selected.verification_status !== "verified"
+                            ? "Unverified students cannot sign in."
+                            : ""}
+                      </span>
+                    </div>
+                    {actionMsg && (
+                      <p role="status" className="text-sm text-muted">
+                        {actionMsg}
+                      </p>
+                    )}
 
                     <div className="rounded-xl border border-line bg-app p-4">
                       <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">

@@ -8,11 +8,16 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
 from auto_scraper import run_uot_sync
 from routes import router as career_router
 from student_db import get_db
-from student_routes import router as student_router
+from student_routes import (
+    _safe_picture_path,
+    _unlink_quietly,
+    router as student_router,
+)
 from job_routes import router as job_router
 from voice_routes import router as voice_router
 
@@ -273,6 +278,69 @@ def admin_student_messages(
         "total_conversations": total,
         "conversations": conversations,
     }
+
+
+class StudentAccountUpdate(BaseModel):
+    account_status: str | None = None
+    verification_status: str | None = None
+
+
+@app.patch("/api/admin/students/{student_id}")
+def admin_update_student(student_id: int, body: StudentAccountUpdate, request: Request):
+    """Block/unblock or verify/reject a student account (both are enforced at login)."""
+    _require_admin(request)
+    updates: dict[str, str] = {}
+    if body.account_status is not None:
+        if body.account_status not in {"active", "disabled"}:
+            raise HTTPException(422, "account_status must be 'active' or 'disabled'.")
+        updates["account_status"] = body.account_status
+    if body.verification_status is not None:
+        if body.verification_status not in {"pending", "verified", "rejected"}:
+            raise HTTPException(
+                422, "verification_status must be 'pending', 'verified' or 'rejected'."
+            )
+        updates["verification_status"] = body.verification_status
+    if not updates:
+        raise HTTPException(422, "Provide account_status and/or verification_status.")
+
+    assignments = ", ".join(f"{key} = ?" for key in updates)
+    with get_db() as conn:
+        cur = conn.execute(
+            f"UPDATE students SET {assignments} WHERE student_id = ?",
+            (*updates.values(), student_id),
+        )
+        if cur.rowcount == 0:
+            raise HTTPException(404, "Student not found.")
+        row = conn.execute(
+            "SELECT student_id, full_name, registration_number, account_status, "
+            "verification_status FROM students WHERE student_id = ?",
+            (student_id,),
+        ).fetchone()
+    return dict(row)
+
+
+@app.delete("/api/admin/students/{student_id}")
+def admin_delete_student(student_id: int, request: Request):
+    """Permanently delete a student account and everything linked to it.
+
+    profiles, conversations, messages, saved searches and password-reset tokens
+    all carry ON DELETE CASCADE; the profile picture file is removed too.
+    """
+    _require_admin(request)
+    with get_db() as conn:
+        student = conn.execute(
+            "SELECT student_id FROM students WHERE student_id = ?", (student_id,)
+        ).fetchone()
+        if student is None:
+            raise HTTPException(404, "Student not found.")
+        pic = conn.execute(
+            "SELECT profile_picture_file FROM student_profiles WHERE student_id = ?",
+            (student_id,),
+        ).fetchone()
+        conn.execute("DELETE FROM students WHERE student_id = ?", (student_id,))
+    if pic is not None:
+        _unlink_quietly(_safe_picture_path(pic["profile_picture_file"]))
+    return {"deleted": student_id}
 
 
 # Public Career Counselling & Resume Review routes (no login required)
