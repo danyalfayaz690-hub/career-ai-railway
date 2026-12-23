@@ -119,6 +119,12 @@ MIGRATIONS: list[tuple[int, str]] = [
             ON saved_searches (student_id, saved_search_id);
         """,
     ),
+    (
+        4,
+        """
+        ALTER TABLE students ADD COLUMN last_login TEXT;
+        """,
+    ),
 ]
 
 _REG_NUMBER_CLEAN = re.compile(r"\s+")

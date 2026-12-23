@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { AccountScreen } from "./components/AccountScreen";
+import { AdminPage } from "./components/AdminPage";
 import { ForgotPasswordScreen, LoginScreen, SignupScreen, WelcomeScreen } from "./components/AuthScreens";
 import { ChatInterface } from "./components/ChatInterface";
 import { HelpDialog } from "./components/HelpDialog";
@@ -323,7 +324,7 @@ function dismissBootSplash() {
   }, wait);
 }
 
-export default function App() {
+function StudentApp() {
   const [phase, setPhase] = useState<Phase>(() => (getToken() ? "checking" : "guest"));
   const [student, setStudent] = useState<Student | null>(null);
   const [authView, setAuthView] = useState<AuthView>("welcome");
@@ -435,4 +436,12 @@ export default function App() {
       }}
     />
   );
+}
+
+export default function App() {
+  // Standalone operator dashboard at /admin — never linked from the student UI.
+  if (window.location.pathname.startsWith("/admin")) {
+    return <AdminPage />;
+  }
+  return <StudentApp />;
 }

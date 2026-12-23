@@ -372,6 +372,10 @@ def register(body: RegisterRequest, request: Request):
                 (student_id, body.phone, body.department, body.degree_program,
                  body.current_semester, body.admission_year, now),
             )
+            conn.execute(
+                "UPDATE students SET last_login = ? WHERE student_id = ?",
+                (now, student_id),
+            )
             row = conn.execute("SELECT * FROM students WHERE student_id = ?", (student_id,)).fetchone()
     except sqlite3.IntegrityError as exc:
         message = str(exc)
@@ -415,6 +419,10 @@ def login(body: LoginRequest, request: Request):
         if row["verification_status"] != "verified":
             raise HTTPException(status.HTTP_403_FORBIDDEN,
                                 "Your account is awaiting university verification. Please contact Student Affairs.")
+        conn.execute(
+            "UPDATE students SET last_login = ? WHERE student_id = ?",
+            (utc_now(), row["student_id"]),
+        )
     clear_login_failures(client_ip, reg)
     return {
         "access_token": create_access_token(row["student_id"], row["token_version"]),

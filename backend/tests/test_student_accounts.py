@@ -577,3 +577,75 @@ def test_template_placeholder_secret_is_rejected(client, monkeypatch):
     assert register(client).status_code == 503
     with get_db() as conn:
         assert conn.execute("SELECT COUNT(*) FROM students").fetchone()[0] == 0
+
+
+# ---------- last login tracking ----------
+def test_registration_and_login_record_last_login(client):
+    register(client)
+    with get_db() as conn:
+        after_register = conn.execute(
+            "SELECT last_login FROM students"
+        ).fetchone()["last_login"]
+    assert after_register is not None  # registering signs the student in
+
+    assert login(client).status_code == 200
+    with get_db() as conn:
+        after_login = conn.execute(
+            "SELECT last_login FROM students"
+        ).fetchone()["last_login"]
+    assert after_login is not None
+    assert after_login >= after_register
+
+
+def test_last_login_is_not_exposed_to_the_student(client):
+    register(client)
+    body = login(client).json()
+    assert "last_login" not in body["student"]
+    me = client.get("/api/student/me", headers=auth(body["access_token"]))
+    assert me.status_code == 200
+    assert "last_login" not in me.json()
+
+
+# ---------- admin stats endpoint ----------
+ADMIN = "test-admin-token-0123456789"
+
+
+def test_admin_stats_reports_missing_configuration(client, monkeypatch):
+    monkeypatch.delenv("ADMIN_TOKEN", raising=False)
+    assert client.get("/api/admin/stats").status_code == 503
+
+
+def test_admin_stats_rejects_missing_or_wrong_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    assert client.get("/api/admin/stats").status_code == 401
+    r = client.get("/api/admin/stats", headers={"X-Admin-Token": "wrong-token"})
+    assert r.status_code == 401
+
+
+def test_admin_stats_never_opens_with_an_empty_token(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", "")
+    r = client.get("/api/admin/stats", headers={"X-Admin-Token": ""})
+    assert r.status_code == 503
+
+
+def test_admin_stats_returns_real_counts(client, monkeypatch):
+    monkeypatch.setenv("ADMIN_TOKEN", ADMIN)
+    register(client)
+    register(client, reg="EXAMPLE-0002", name="Example Student Two")
+    assert login(client).status_code == 200
+
+    r = client.get("/api/admin/stats", headers={"X-Admin-Token": ADMIN})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["total_students"] == 2
+    assert body["registered_today"] == 2
+    assert body["registered_last_7d"] == 2
+    # Both accounts have last_login: registering signs the student in immediately.
+    assert body["students_ever_logged_in"] == 2
+    assert body["logins_last_24h"] == 2
+    assert body["total_conversations"] >= 0
+    assert body["total_messages"] >= 0
+    assert body["daily_registrations"][0]["count"] == 2
+    recent_regs = {s["registration_number"] for s in body["recent_logins"]}
+    assert recent_regs == {"EXAMPLE-0001", "EXAMPLE-0002"}
+    assert ADMIN not in str(body)
