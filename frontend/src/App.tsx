@@ -313,11 +313,11 @@ type AuthView = "welcome" | "login" | "signup" | "forgot";
  * fast connections), then fades through into the app; a load that took
  * longer than that fades as soon as it resolves.
  */
-function dismissBootSplash() {
+function dismissBootSplash(minHoldMs = 4200) {
   const splash = document.getElementById("boot-splash");
   if (!splash || splash.dataset.dismissing === "1") return;
   splash.dataset.dismissing = "1";
-  const wait = Math.max(0, 4200 - performance.now());
+  const wait = Math.max(0, minHoldMs - performance.now());
   window.setTimeout(() => {
     splash.classList.add("boot-splash-out");
     window.setTimeout(() => splash.remove(), 520);
@@ -440,7 +440,10 @@ function StudentApp() {
 
 export default function App() {
   // Standalone operator dashboard at /admin — never linked from the student UI.
+  // The boot splash only dismisses itself inside StudentApp, so clear it here
+  // too (immediately: the cinematic hold belongs to the student experience).
   if (window.location.pathname.startsWith("/admin")) {
+    dismissBootSplash(0);
     return <AdminPage />;
   }
   return <StudentApp />;
